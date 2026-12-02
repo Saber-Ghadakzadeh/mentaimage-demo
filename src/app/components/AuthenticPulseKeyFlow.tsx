@@ -45,6 +45,9 @@ interface AuthenticPulseKeyFlowProps {
   onComplete: (result: PulseKeyResult) => void;
   /** Wording timeframe. Defaults to "week" (original demo); the Aspire edition uses "day". */
   timeframe?: "week" | "day";
+  /** "clinic" (Aspire edition): one PulseKey flow only, no brief/extended choice, and no per-check-in
+   *  sharing page, because sharing is covered by the consent given once at enrolment. Default "demo". */
+  variant?: "demo" | "clinic";
 }
 
 type DirectionKind = "day" | "tension" | "energy";
@@ -469,7 +472,8 @@ const reflectionQuestions = [
   "Is there anything you want to remember for your next appointment?",
 ];
 
-export function AuthenticPulseKeyFlow({ onExit, onComplete, timeframe = "week" }: AuthenticPulseKeyFlowProps) {
+export function AuthenticPulseKeyFlow({ onExit, onComplete, timeframe = "week", variant = "demo" }: AuthenticPulseKeyFlowProps) {
+  const clinic = variant === "clinic";
   const period = timeframe === "day" ? "today" : "this week";
   const questions = timeframe === "day" ? dailyReflectionQuestions : reflectionQuestions;
   const [stage, setStage] = useState<Stage>("intro");
@@ -515,8 +519,8 @@ export function AuthenticPulseKeyFlow({ onExit, onComplete, timeframe = "week" }
     drawingCompleted,
     voiceCompleted,
     reflections,
-    shareScores,
-    shareReflections,
+    shareScores: clinic ? true : shareScores,
+    shareReflections: clinic ? true : shareReflections,
     shareRawMedia,
   });
 
@@ -532,10 +536,10 @@ export function AuthenticPulseKeyFlow({ onExit, onComplete, timeframe = "week" }
           <div className="mt-8 space-y-4">
             {[
               ["1", "Rate your current state", "Direction, descriptive words and self-reported ratings"],
-              ["2", "Complete guided drawing exercises", "An extended, interactive canvas sequence"],
+              ["2", "Complete guided drawing exercises", clinic ? "A short, interactive drawing sequence" : "An extended, interactive canvas sequence"],
               ["3", "Read short sentences aloud", "Five simulated voice-recording phrases"],
               ["4", "Finish with a written reflection", "Four short, configurable questions"],
-              ["5", "Review what you choose to share", "Raw drawings and voice remain private by default"],
+              ...(clinic ? [] : [["5", "Review what you choose to share", "Raw drawings and voice remain private by default"]]),
             ].map(([number, title, detail], index) => (
               <div key={number} className="flex gap-4">
                 <span className={`grid size-10 shrink-0 place-items-center rounded-full font-bold ${index === 0 ? "bg-[#72E2C1] text-[#104E68]" : "bg-white/17 text-white/72"}`}>{index === 0 ? <Check className="size-5" /> : number}</span>
@@ -543,9 +547,16 @@ export function AuthenticPulseKeyFlow({ onExit, onComplete, timeframe = "week" }
               </div>
             ))}
           </div>
+          {clinic ? (
+            <>
+              <p className="mt-8 text-sm leading-relaxed text-white/60">Shared with your clinic as agreed in the consent you gave when you joined. You can change this at any time in your settings.</p>
+              <button onClick={() => { setAssessmentMode("extended"); setStage("day-direction"); }} className="mt-6 min-h-14 w-full rounded-2xl bg-[#49A9D2] text-lg font-bold shadow-xl hover:bg-[#5BB9DF]">Start PulseKey</button>
+            </>
+          ) : (<>
           <div className="mt-8 rounded-2xl border border-[#66C7E8]/25 bg-[#66C7E8]/10 p-4 text-sm leading-relaxed text-white/66"><strong className="text-white">Extended assessment:</strong> this demonstration includes the full drawing and voice sequence and takes longer than the brief recurring check-in.</div>
           <button onClick={() => { setAssessmentMode("extended"); setStage("day-direction"); }} className="mt-7 min-h-14 w-full rounded-2xl bg-[#49A9D2] text-lg font-bold shadow-xl hover:bg-[#5BB9DF]">Start extended assessment</button>
           <button onClick={() => { setAssessmentMode("brief"); setStage("day-direction"); }} className="mt-3 min-h-12 w-full rounded-2xl border border-white/20 bg-white/7 text-sm font-bold text-white/78 hover:bg-white/12">Start brief recurring check-in</button>
+          </>)}
         </main>
       )}
       {stage === "day-direction" && <DirectionQuestion kind="day" selected={dayDirection} onSelect={setDayDirection} onContinue={() => setStage("day-words")} />}
@@ -559,7 +570,7 @@ export function AuthenticPulseKeyFlow({ onExit, onComplete, timeframe = "week" }
       {burnoutInfo && <div className="fixed inset-0 z-50 grid place-items-center bg-[#071F2B]/75 p-5 backdrop-blur-sm"><div role="dialog" aria-modal="true" className="max-w-md rounded-3xl bg-white p-6 text-[#20343C] shadow-2xl"><div className="flex items-start justify-between"><h2 className="text-xl font-bold text-[#123F52]">About this question</h2><button onClick={() => setBurnoutInfo(false)} className="grid size-9 place-items-center rounded-full bg-slate-100"><X className="size-4" /></button></div><p className="mt-4 text-sm leading-relaxed text-[#60747B]">This asks about your own experience of exhaustion or depletion. It is not a diagnostic assessment and does not establish a clinical condition.</p><button onClick={() => setBurnoutInfo(false)} className="mt-6 w-full rounded-xl bg-[#104E68] py-3 font-bold text-white">Got it</button></div></div>}
       {stage === "drawing-intro" && (
         <main className="mx-auto max-w-2xl px-5 pb-10 pt-10 sm:px-8 sm:pt-14">
-          <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#66C7E8]">Extended assessment · Drawing</p>
+          <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#66C7E8]">{clinic ? "PulseKey · Drawing" : "Extended assessment · Drawing"}</p>
           <h1 className="mt-3 text-3xl font-bold sm:text-4xl">Guided drawing section</h1>
           <p className="mt-4 text-base leading-relaxed text-white/65">Copy each reference at your own pace. You can draw with a mouse, finger or stylus, change the brush, undo and reset.</p>
           <div className="mt-7 rounded-2xl border border-white/15 bg-white/8 p-5"><div className="flex items-center gap-3"><Paintbrush className="size-6 text-[#66C7E8]" /><div><p className="font-bold">10 navigable tasks</p><p className="mt-1 text-sm text-white/48">The first two reproduce the supplied examples. Remaining tasks are clearly marked prototype demonstrations.</p></div></div></div>
@@ -569,7 +580,7 @@ export function AuthenticPulseKeyFlow({ onExit, onComplete, timeframe = "week" }
       )}
       {stage === "voice-intro" && (
         <main className="mx-auto max-w-2xl px-5 pb-10 pt-10 sm:px-8 sm:pt-14">
-          <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#66C7E8]">Extended assessment · Voice</p>
+          <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#66C7E8]">{clinic ? "PulseKey · Voice" : "Extended assessment · Voice"}</p>
           <h1 className="mt-3 text-3xl font-bold sm:text-4xl">PulseKey™ Voice Section</h1>
           <p className="mt-5 text-lg leading-relaxed text-white/70">Read the short sentence on each page in your normal speaking voice.</p>
           <ul className="mt-7 space-y-5">{["You will read the same sentences every time.", "Find a quiet location.", "Keep the phone approximately 10–20 cm from your mouth.", "Speak naturally."].map((item) => <li key={item} className="flex gap-4 text-base text-white/76"><span className="mt-2 size-2 shrink-0 rounded-full bg-[#49A9D2]" />{item}</li>)}</ul>
@@ -585,7 +596,7 @@ export function AuthenticPulseKeyFlow({ onExit, onComplete, timeframe = "week" }
           <p className="mt-2 text-base text-white/60">Question {reflectionIndex + 1} of 4</p>
           <label className="mt-8 text-xl font-medium leading-relaxed sm:text-2xl">{questions[reflectionIndex]}</label>
           <textarea value={reflections[reflectionIndex]} onChange={(event) => setReflections((current) => current.map((value, index) => index === reflectionIndex ? event.target.value : value))} placeholder="Type your answer here…" className="mt-5 min-h-[190px] w-full resize-none rounded-2xl border border-white/25 bg-white/12 p-5 text-base text-white outline-none placeholder:text-white/45 focus:border-[#66C7E8] focus:ring-4 focus:ring-[#51B5DF]/20" />
-          <button onClick={() => reflectionIndex < 3 ? setReflectionIndex(reflectionIndex + 1) : setStage("review")} className="sticky bottom-4 mt-auto min-h-14 w-full rounded-2xl bg-[#6B98AB] text-lg font-bold shadow-xl hover:bg-[#49A9D2]">{reflectionIndex < 3 ? "Next question" : "Finish reflection"}</button>
+          <button onClick={() => reflectionIndex < 3 ? setReflectionIndex(reflectionIndex + 1) : clinic ? submit() : setStage("review")} className="sticky bottom-4 mt-auto min-h-14 w-full rounded-2xl bg-[#6B98AB] text-lg font-bold shadow-xl hover:bg-[#49A9D2]">{reflectionIndex < 3 ? "Next question" : clinic ? "Complete check-in" : "Finish reflection"}</button>
         </main>
       )}
       {stage === "review" && (

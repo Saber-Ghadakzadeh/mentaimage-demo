@@ -123,7 +123,7 @@ function PatientViews({ patientId, view, setView, wide }: { patientId: string; v
     };
     return (
       <div className="bg-[#104E68]">
-        <AuthenticPulseKeyFlow timeframe="day" onExit={() => setView("home")} onComplete={save} />
+        <AuthenticPulseKeyFlow timeframe="day" variant="clinic" onExit={() => setView("home")} onComplete={save} />
       </div>
     );
   }
