@@ -7,6 +7,9 @@ import { patientCheckIns, PERIOD_LABEL, pulseKeyStatus, type PatientSummary, typ
 import type { Patient } from "../types";
 import { Card, formatDate, Pill } from "../ui";
 import { inputClass, labelClass, PERIOD_KEYS, Segmented } from "./shared";
+import { InfoButton } from "../../../app/components/InfoPopup";
+import { ASPIRE_INFO } from "../info";
+
 
 export function PatientHeader({ patient, summary, period, onPeriod }: { patient: Patient; summary: PatientSummary; period: PeriodKey; onPeriod: (k: PeriodKey) => void }) {
   const { state } = useAspire();
@@ -87,7 +90,7 @@ function ValidationScores({ patient }: { patient: Patient }) {
   const valid = score.trim() !== "" && Number.isFinite(n) && n >= meta.min && n <= meta.max;
   return (
     <div className="mt-4 border-t border-[#123F52]/10 pt-4">
-      <p className="font-display text-base font-semibold text-[#123F52]">Score check at visit</p>
+      <p className="font-display flex items-center gap-2 text-base font-semibold text-[#123F52]">Score check at visit <InfoButton info={ASPIRE_INFO.scoreCheck} /></p>
       <p className="mt-1 text-xs text-[#5E767E]">Record a validated questionnaire completed during the visit, to compare with PulseKey over time. For score validation only, not used to diagnose.</p>
       <div className="mt-3 grid gap-2 sm:grid-cols-[1fr_110px_auto] sm:items-end">
         <div>

@@ -9,6 +9,7 @@ import { formatDate } from "../ui";
 import { DEMO_TODAY } from "../config";
 import { GreetingHeader, KpiCard, LightPanel, MobileNav, Sidebar } from "./Shell";
 import { TodayView } from "./TodayView";
+import { ASPIRE_INFO } from "../info";
 import { ProgramsTab } from "./ProgramsTab";
 import { SettingsTab } from "./SettingsTab";
 import { ALL_PRACTITIONERS, isPeriod, isTab, patientsFor, type TabKey } from "./shared";
@@ -81,7 +82,7 @@ export function PractitionerApp() {
             <>
               <div className="mb-6 grid grid-cols-2 gap-3 md:grid-cols-4">
                 <KpiCard label={`${patientsTerm} monitored`} value={rows.length} sub="Fictional demo" />
-                <KpiCard label="Check-ins completed" value={scheduled ? `${Math.round((completed / scheduled) * 100)}%` : "-"} sub={`${completed} of ${scheduled} since last visits`} />
+                <KpiCard info={ASPIRE_INFO.checkIns} label="Check-ins completed" value={scheduled ? `${Math.round((completed / scheduled) * 100)}%` : "-"} sub={`${completed} of ${scheduled} since last visits`} />
                 <KpiCard label="Concerns to review" value={concerns} sub="Patient-reported" alert={concerns > 0} />
                 <KpiCard label="Refill requests" value={refillsPending} sub="Awaiting a decision" />
               </div>

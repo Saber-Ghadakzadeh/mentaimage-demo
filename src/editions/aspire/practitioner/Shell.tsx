@@ -7,6 +7,7 @@ import officialLogo from "../../../imports/2.png";
 import { FeedbackButton } from "../feedback/FeedbackDialog";
 import type { AspireState } from "../types";
 import { ALL_PRACTITIONERS, type TabKey } from "./shared";
+import { InfoButton } from "../../../app/components/InfoPopup";
 
 const NAV: Array<{ key: TabKey; label: string; icon: typeof Activity }> = [
   { key: "review", label: "Today", icon: Activity },
@@ -94,10 +95,10 @@ export function GreetingHeader({ eyebrow, title, onPatientView }: { eyebrow: str
   );
 }
 
-export function KpiCard({ label, value, sub, alert }: { label: string; value: React.ReactNode; sub?: string; alert?: boolean }) {
+export function KpiCard({ label, value, sub, alert, info }: { label: string; value: React.ReactNode; sub?: string; alert?: boolean; info?: React.ComponentProps<typeof InfoButton>["info"] }) {
   return (
     <div className="rounded-[22px] border border-white/15 bg-white/10 p-4 backdrop-blur-xl sm:p-5">
-      <p className="text-sm text-white/65">{label}</p>
+      <p className="flex items-center gap-1.5 text-sm text-white/65">{label}{info && <InfoButton info={info} dark />}</p>
       <p className={`font-display mt-3 text-3xl font-semibold sm:text-4xl ${alert ? "text-[#FFB5A5]" : ""}`}>{value}</p>
       {sub && <p className="mt-1 text-[11px] text-white/45">{sub}</p>}
     </div>

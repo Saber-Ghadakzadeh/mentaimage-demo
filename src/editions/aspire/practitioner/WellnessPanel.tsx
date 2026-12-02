@@ -7,6 +7,8 @@ import { useAspire } from "../store";
 import { wellnessUsage } from "../summary";
 import type { Patient } from "../types";
 import { Card, formatDate } from "../ui";
+import { InfoButton } from "../../../app/components/InfoPopup";
+import { ASPIRE_INFO } from "../info";
 
 function Box({ state }: { state: "on" | "off" | "some" }) {
   return (
@@ -28,7 +30,7 @@ export function WellnessPanel({ patient }: { patient: Patient }) {
 
   return (
     <Card>
-      <h3 className="font-display text-lg font-semibold text-[#123F52]">Recommended wellness tools</h3>
+      <h3 className="font-display flex items-center gap-2 text-lg font-semibold text-[#123F52]">Recommended wellness tools <InfoButton info={ASPIRE_INFO.wellness} /></h3>
       <p className="mt-1 text-xs leading-relaxed text-[#5E767E]">
         These exercises are already in the PulseKey app. Pick the ones to recommend: they appear first for {patient.name.split(" ")[0]}, marked "Recommended by {practitioner?.name.replace(/,.*$/, "") ?? "your ND"}". All other tools stay available, and every use is logged.
       </p>

@@ -135,7 +135,7 @@ export function summarizePatient(state: AspireState, patientId: string, key: Per
       crossSymptom = {
         headline: primaryFlat
           ? `${highlight.map((h) => h.label).join(" & ")} improved while ${primaryLabel} shows ${CHANGE_LABEL[primary.category].toLowerCase()}`
-          : `Change also noted outside the presenting concern: ${highlight.map((h) => h.label).join(" & ")}`,
+          : `${highlight.map((h) => h.label).join(" & ")} improved markedly; ${primaryLabel}: ${CHANGE_LABEL[primary.category].toLowerCase()}`,
         detail: `Presenting concern: ${patient.presentingConcern}. Patient-reported ${names}. This is an observation from self-reported check-ins and does not indicate what caused the change.`,
         measures: highlight.map((h) => h.measureId),
       };

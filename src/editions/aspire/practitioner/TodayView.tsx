@@ -4,6 +4,8 @@
 import { useMemo, useState } from "react";
 import { BellPlus, ChevronDown, ChevronRight, ClipboardList, Database, HeartPulse, Sparkles, TriangleAlert, X } from "lucide-react";
 import { formatDate } from "../ui";
+import { InfoButton } from "../../../app/components/InfoPopup";
+import { ASPIRE_INFO } from "../info";
 import { MEASURES } from "../config";
 import { measureLabel, selectProgram, useAspire } from "../store";
 import { CHANGE_LABEL, CHANGE_TONE, PERIOD_LABEL, pulseKeyStatus, summarizePatient, wellnessUsage, type PatientSummary, type PeriodKey } from "../summary";
@@ -81,7 +83,7 @@ function PriorityList({ rows, selectedId, onSelect }: { rows: PatientRow[]; sele
   const chipClass = { bad: "bg-[#FFB5A5]/20 text-[#FFD3C9]", good: "bg-[#D9F06F]/15 text-[#E8F79D]", muted: "bg-white/10 text-white/60" } as const;
   return (
     <section className="rounded-[30px] border border-white/15 bg-white/10 p-5 backdrop-blur-2xl sm:p-7">
-      <h2 className="font-display text-2xl font-semibold">Priority for today</h2>
+      <h2 className="font-display flex items-center gap-2 text-2xl font-semibold">Priority for today <InfoButton info={ASPIRE_INFO.priority} dark /></h2>
       <p className="mt-1 text-sm text-white/55">Patients with something new since their last visit appear first.</p>
       <div className="mt-5 divide-y divide-white/10">
         {rows.map(({ patient, summary }) => {
@@ -123,7 +125,7 @@ function SummaryPanel({ patient, period }: { patient: Patient; period: PeriodKey
   return (
     <aside className="min-w-0 self-start rounded-[30px] bg-[#F4F7EB] p-5 text-[#123F4D] shadow-2xl shadow-[#052D3B]/20 sm:p-6">
       <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#147D79]">{PERIOD_LABEL[period]}</p>
-      <h3 className="font-display mt-1 text-2xl font-semibold">What changed</h3>
+      <h3 className="font-display mt-1 flex items-center gap-2 text-2xl font-semibold">What changed <InfoButton info={ASPIRE_INFO.whatChanged} /></h3>
       <p className="mt-1 text-xs text-[#62777D]">{formatDate(summary.period.start)} to {formatDate(summary.period.end)} · patient-reported</p>
 
       <ul className="mt-4 divide-y divide-[#123F52]/8">
@@ -139,14 +141,14 @@ function SummaryPanel({ patient, period }: { patient: Patient; period: PeriodKey
             </li>
           );
         })}
-        <li className="flex items-center justify-between py-2.5 text-sm font-semibold"><span className="pl-[18px]">Adherence</span><span className="font-bold">{summary.adherencePct === null ? "Not logged" : `${summary.adherencePct}%`}</span></li>
-        <li className="flex items-center justify-between py-2.5 text-sm font-semibold"><span className="pl-[18px]">Check-ins completed</span><span className="font-bold">{summary.checkInsCompleted} of {summary.checkInsScheduled}</span></li>
-        <li className="flex items-center justify-between py-2.5 text-sm font-semibold"><span className="pl-[18px]">PulseKey weekly minimum</span><span className={`font-bold ${pk.overdue ? "text-[#A03E31]" : "text-[#1E6F4A]"}`}>{pk.overdue || !pk.lastDate ? "Due now" : `Met · last ${formatDate(pk.lastDate)}`}</span></li>
+        <li className="flex items-center justify-between py-2.5 text-sm font-semibold"><span className="flex items-center gap-1.5 pl-[18px]">Supplement adherence <InfoButton info={ASPIRE_INFO.adherence} /></span><span className="font-bold">{summary.adherencePct === null ? "Not logged" : `${summary.adherencePct}%`}</span></li>
+        <li className="flex items-center justify-between py-2.5 text-sm font-semibold"><span className="flex items-center gap-1.5 pl-[18px]">Check-ins completed <InfoButton info={ASPIRE_INFO.checkIns} /></span><span className="font-bold">{summary.checkInsCompleted} of {summary.checkInsScheduled}</span></li>
+        <li className="flex items-center justify-between py-2.5 text-sm font-semibold"><span className="flex items-center gap-1.5 pl-[18px]">PulseKey weekly minimum <InfoButton info={ASPIRE_INFO.pulseKeyWeekly} /></span><span className={`font-bold ${pk.overdue ? "text-[#A03E31]" : "text-[#1E6F4A]"}`}>{pk.overdue || !pk.lastDate ? "Due now" : `Met · last ${formatDate(pk.lastDate)}`}</span></li>
       </ul>
 
       {summary.crossSymptom && (
         <div className="mt-4 rounded-2xl border border-[#17A7A3]/25 bg-white p-4">
-          <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#147D79]"><Sparkles className="size-3.5" /> Change outside the presenting concern</p>
+          <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#147D79]"><Sparkles className="size-3.5" /> Change outside the presenting concern <InfoButton info={ASPIRE_INFO.crossSymptom} /></p>
           <p className="font-display mt-1.5 text-lg font-semibold leading-snug">{summary.crossSymptom.headline}</p>
           {quote && <p className="mt-2 text-sm italic text-[#557078]">"{quote.unexpectedChange}" <span className="not-italic text-[#8A9BA0]">({formatDate(quote.date)})</span></p>}
           <p className="mt-2 text-[11px] font-semibold text-[#7C8E93]">Observation only. Does not indicate cause.</p>
