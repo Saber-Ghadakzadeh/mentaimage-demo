@@ -41,7 +41,9 @@ export type Action =
   | { type: "setMeasureWording"; measureId: MeasureId; label?: string; question?: string }
   | { type: "setTerm"; key: string; value: string }
   | { type: "recordValidation"; patientId: string; instrument: ValidationScore["instrument"]; score: number; date: string; recordedBy: string }
-  | { type: "removeValidation"; id: string };
+  | { type: "removeValidation"; id: string }
+  | { type: "setWellnessRecs"; patientId: string; toolIds: string[] }
+  | { type: "logWellnessUse"; patientId: string; toolId: string; minutes: number; endedEarly?: boolean };
 
 let counter = 0;
 const uid = (prefix: string) => `${prefix}-${Date.now().toString(36)}-${(counter++).toString(36)}`;
@@ -179,6 +181,11 @@ function reducer(state: AspireState, action: Action): AspireState {
       return { ...state, validations: [...state.validations, { id: uid("VS"), patientId: action.patientId, instrument: action.instrument, score: action.score, date: action.date, recordedBy: action.recordedBy }] };
     case "removeValidation":
       return { ...state, validations: state.validations.filter((v) => v.id !== action.id) };
+
+    case "setWellnessRecs":
+      return { ...state, wellnessRecs: { ...state.wellnessRecs, [action.patientId]: Array.from(new Set(action.toolIds)) } };
+    case "logWellnessUse":
+      return { ...state, wellnessUse: [...state.wellnessUse, { id: uid("WU"), patientId: action.patientId, toolId: action.toolId, date: DEMO_TODAY, minutes: action.minutes, endedEarly: !!action.endedEarly }] };
   }
 }
 

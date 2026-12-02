@@ -2,11 +2,11 @@
 // Left: selected patient's combined trend + priority list. Right: since-last-visit summary.
 // Follow-ups, care plan and the full data live in a side drawer.
 import { useMemo, useState } from "react";
-import { BellPlus, ChevronDown, ChevronRight, ClipboardList, Database, Sparkles, TriangleAlert, X } from "lucide-react";
+import { BellPlus, ChevronDown, ChevronRight, ClipboardList, Database, HeartPulse, Sparkles, TriangleAlert, X } from "lucide-react";
 import { formatDate } from "../ui";
 import { MEASURES } from "../config";
 import { measureLabel, selectProgram, useAspire } from "../store";
-import { CHANGE_LABEL, CHANGE_TONE, PERIOD_LABEL, pulseKeyStatus, summarizePatient, type PatientSummary, type PeriodKey } from "../summary";
+import { CHANGE_LABEL, CHANGE_TONE, PERIOD_LABEL, pulseKeyStatus, summarizePatient, wellnessUsage, type PatientSummary, type PeriodKey } from "../summary";
 import type { Patient } from "../types";
 import { CarePlanPanel } from "./CarePlanPanel";
 import { EvidenceTable } from "./EvidenceTable";
@@ -16,11 +16,12 @@ import type { PatientRow } from "./shared";
 import { ProgressChart } from "./ProgressChart";
 import { PERIOD_KEYS } from "./shared";
 import { TrendCharts } from "./TrendCharts";
+import { WellnessPanel } from "./WellnessPanel";
 
 const TONE_DOT = { good: "bg-[#2FA36B]", neutral: "bg-[#D2A21C]", bad: "bg-[#C95B4B]", muted: "bg-[#A8B5B8]" } as const;
 const TONE_TEXT = { good: "text-[#1E6F4A]", neutral: "text-[#7A5D0E]", bad: "text-[#A03E31]", muted: "text-[#66787D]" } as const;
 
-type DrawerKind = "followups" | "careplan" | "data" | null;
+type DrawerKind = "followups" | "careplan" | "wellness" | "data" | null;
 
 export function TodayView({ rows, selectedId, period, onSelect, onPeriod }: {
   rows: PatientRow[]; selectedId: string | null; period: PeriodKey; onSelect: (id: string) => void; onPeriod: (k: PeriodKey) => void;
@@ -117,6 +118,7 @@ function SummaryPanel({ patient, period }: { patient: Patient; period: PeriodKey
   const lines = summary.measures.filter((m) => m.category !== "not_enough_data" || m.isPresentingConcern);
   const quote = summary.unexpectedChanges[summary.unexpectedChanges.length - 1];
   const pk = pulseKeyStatus(state, patient.id);
+  const wellness = wellnessUsage(state, patient.id, 30);
 
   return (
     <aside className="min-w-0 self-start rounded-[30px] bg-[#F4F7EB] p-5 text-[#123F4D] shadow-2xl shadow-[#052D3B]/20 sm:p-6">
@@ -165,11 +167,12 @@ function SummaryPanel({ patient, period }: { patient: Patient; period: PeriodKey
       <div className="mt-5 grid gap-2">
         <DrawerButton icon={BellPlus} label="Remind me to ask" meta={scheduledFollowUps ? `${scheduledFollowUps} scheduled` : "Add a question for a future check-in"} onClick={() => setDrawer("followups")} />
         <DrawerButton icon={ClipboardList} label="Care plan & products" meta={`${carePlanCount} items`} onClick={() => setDrawer("careplan")} />
+        <DrawerButton icon={HeartPulse} label="Wellness tools" meta={`${wellness.recommendedCount} recommended · ${wellness.total} uses in 30 days`} onClick={() => setDrawer("wellness")} />
         <DrawerButton icon={Database} label="All trends, data & score checks" meta="Check-ins behind this summary, PulseKey, visit scores" onClick={() => setDrawer("data")} />
       </div>
       <p className="mt-4 text-[11px] leading-relaxed text-[#7C8E93]">{program?.name} · {MEASURES[patient.primaryMeasure] ? measureLabel(state, patient.primaryMeasure) : ""} is the presenting measure. Not a diagnosis; summaries are calculated from self-reported check-ins.</p>
 
-      {drawer && <Drawer patient={patient} summary={summary} kind={drawer} onClose={() => setDrawer(null)} />}
+      {drawer && <Drawer patient={patient} summary={summary} kind={drawer} onClose={() => setDrawer(null)} onSwitch={setDrawer} />}
     </aside>
   );
 }
@@ -184,8 +187,8 @@ function DrawerButton({ icon: Icon, label, meta, onClick }: { icon: typeof BellP
   );
 }
 
-function Drawer({ patient, summary, kind, onClose }: { patient: Patient; summary: PatientSummary; kind: Exclude<DrawerKind, null>; onClose: () => void }) {
-  const title = { followups: "Remind me to ask", careplan: "Care plan & products", data: "All trends, data & score checks" }[kind];
+function Drawer({ patient, summary, kind, onClose, onSwitch }: { patient: Patient; summary: PatientSummary; kind: Exclude<DrawerKind, null>; onClose: () => void; onSwitch: (k: DrawerKind) => void }) {
+  const title = { followups: "Remind me to ask", careplan: "Care plan & products", wellness: "Wellness tools", data: "All trends, data & score checks" }[kind];
   return (
     <div className="fixed inset-0 z-[90] flex justify-end bg-[#082D3D]/50 backdrop-blur-sm" onMouseDown={onClose}>
       <div role="dialog" aria-label={title} onMouseDown={(e) => e.stopPropagation()}
@@ -196,7 +199,8 @@ function Drawer({ patient, summary, kind, onClose }: { patient: Patient; summary
         </div>
         <div className="space-y-4">
           {kind === "followups" && <FollowUpsPanel patientId={patient.id} summary={summary} practitionerId={patient.practitionerId} />}
-          {kind === "careplan" && <CarePlanPanel patientId={patient.id} />}
+          {kind === "careplan" && <CarePlanPanel patientId={patient.id} onOpenWellness={() => onSwitch("wellness")} />}
+          {kind === "wellness" && <WellnessPanel patient={patient} />}
           {kind === "data" && <><TrendCharts patient={patient} summary={summary} /><EvidenceTable patient={patient} summary={summary} defaultOpen /><PulseKeyCard patient={patient} summary={summary} /></>}
         </div>
       </div>

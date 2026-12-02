@@ -7,7 +7,8 @@ import { pulseKeyStatus, summarizePatient } from "../summary";
 import { formatDate } from "../ui";
 import { SupplementsCard } from "./Supplements";
 import { TrendsCard } from "./Trends";
-import { CarePlanCard, ResourcesCard } from "./CarePlanAndResources";
+import { CarePlanCard } from "./CarePlanAndResources";
+import { WellnessToolsCard } from "./WellnessToolsCard";
 
 export function PatientHome({ patientId, wide, onCheckIn, onPulseKey }: { patientId: string; wide: boolean; onCheckIn: () => void; onPulseKey: () => void }) {
   const { state } = useAspire();
@@ -93,7 +94,7 @@ export function PatientHome({ patientId, wide, onCheckIn, onPulseKey }: { patien
     <>
       <CarePlanCard patientId={patientId} />
       <TrendsCard patientId={patientId} wide={wide} />
-      <ResourcesCard wide={wide} />
+      <WellnessToolsCard patientId={patientId} wide={wide} />
     </>
   );
 

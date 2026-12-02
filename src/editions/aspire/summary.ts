@@ -188,6 +188,24 @@ export function pulseKeyStatus(state: AspireState, patientId: string): PulseKeyS
   return { lastDate, daysSince: lastDate ? daysBetween(lastDate, DEMO_TODAY) : null, dueBy, daysLeft, overdue: daysLeft <= 0 };
 }
 
+export type WellnessToolUsage = { toolId: string; recommended: boolean; uses: number; minutes: number; lastUsed: string | null };
+
+/** Wellness tool usage for one patient over the last `days` days (all tools, recommended or not). */
+export function wellnessUsage(state: AspireState, patientId: string, days = 30) {
+  const since = addDays(DEMO_TODAY, -days);
+  const recs = new Set(state.wellnessRecs[patientId] ?? []);
+  const rows = state.wellnessUse.filter((u) => u.patientId === patientId && u.date > since && u.date <= DEMO_TODAY);
+  const byTool = new Map<string, WellnessToolUsage>();
+  rows.forEach((u) => {
+    const r = byTool.get(u.toolId) ?? { toolId: u.toolId, recommended: recs.has(u.toolId), uses: 0, minutes: 0, lastUsed: null };
+    r.uses += 1; r.minutes += u.minutes; if (!r.lastUsed || u.date > r.lastUsed) r.lastUsed = u.date;
+    byTool.set(u.toolId, r);
+  });
+  const total = rows.length;
+  const recommendedUses = rows.filter((u) => recs.has(u.toolId)).length;
+  return { total, recommendedUses, otherUses: total - recommendedUses, byTool, recommendedCount: recs.size };
+}
+
 /** Simple priority score for ordering the practitioner's patient list (higher = review first). */
 export function reviewPriority(s: PatientSummary): number {
   let score = s.openConcerns.length * 10;

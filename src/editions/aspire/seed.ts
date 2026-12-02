@@ -1,12 +1,12 @@
 // Deterministic, fictional seed data for the Aspire Health pilot demo.
 // Every reload of a fresh browser produces exactly the same records.
-import { DEMO_TODAY, FREQUENCY_DAYS, PROGRAM_TEMPLATES, QUESTION_LIBRARY } from "./config";
+import { DEMO_TODAY, FREQUENCY_DAYS, PROGRAM_TEMPLATES, QUESTION_LIBRARY, WELLNESS_TOOLS } from "./config";
 import type {
   ActivityEvent, AspireState, CarePlanItem, CheckIn, Frequency, MeasureId, Patient, Practitioner, Product, Program,
-  RefillRequest, ReplenishmentOrder,
+  RefillRequest, ReplenishmentOrder, WellnessUse,
 } from "./types";
 
-export const SEED_VERSION = 6;
+export const SEED_VERSION = 7;
 
 // ---------- utilities ----------
 export function addDays(iso: string, days: number): string {
@@ -263,6 +263,37 @@ function buildCheckIns(spec: PatientSpec, frequency: Frequency, carePlan: CarePl
   return out;
 }
 
+// ND-recommended wellness tools per patient (illustrative)
+const WELLNESS_RECS: Record<string, string[]> = {
+  "AH-01": ["coherent-breathing", "body-scan"],
+  "AH-02": ["box-breathing", "body-scan"],
+  "AH-04": ["4-7-8-breathing", "loving-kindness", "progressive-muscle-relaxation"],
+  "AH-05": ["4-7-8-breathing", "progressive-muscle-relaxation", "body-scan"],
+  "AH-06": ["box-breathing", "name-it-to-tame-it", "5-4-3-2-1"],
+  "AH-09": ["coherent-breathing", "gratitude-trio", "name-it-to-tame-it"],
+  "AH-12": ["4-7-8-breathing", "box-breathing", "dbt-stop"],
+  "AH-14": ["box-breathing", "dbt-stop", "cold-face"],
+};
+
+function buildWellnessUse(patients: Patient[]): WellnessUse[] {
+  const out: WellnessUse[] = [];
+  patients.forEach((p) => {
+    const rnd = mulberry32(hash(`${p.id}-wellness`));
+    const recs = WELLNESS_RECS[p.id] ?? [];
+    const rate = p.engagement === "high" ? 0.55 : p.engagement === "moderate" ? 0.35 : 0.15;
+    for (let d = 35; d >= 1; d--) {
+      if (rnd() > rate) continue;
+      // Mostly recommended tools, sometimes others the patient explores on their own
+      const pool = recs.length && rnd() < 0.75 ? recs : WELLNESS_TOOLS.map((t) => t.id);
+      const toolId = pool[Math.floor(rnd() * pool.length)];
+      const tool = WELLNESS_TOOLS.find((t) => t.id === toolId)!;
+      const endedEarly = rnd() < 0.15;
+      out.push({ id: `WU-${p.id}-${d}`, patientId: p.id, toolId, date: addDays(DEMO_TODAY, -d), minutes: endedEarly ? Math.max(1, Math.round(tool.minutes / 2)) : tool.minutes, endedEarly });
+    }
+  });
+  return out;
+}
+
 export function createSeedState(): AspireState {
   const patients: Patient[] = [];
   const programs: Program[] = [];
@@ -335,6 +366,8 @@ export function createSeedState(): AspireState {
       { id: "VS-AH-01-2", patientId: "AH-01", date: addDays(DEMO_TODAY, -18), instrument: "pss10", score: 19, recordedBy: "ND-A" },
       { id: "VS-AH-12-1", patientId: "AH-12", date: addDays(DEMO_TODAY, -14), instrument: "pss10", score: 27, recordedBy: "ND-C" },
     ],
+    wellnessRecs: WELLNESS_RECS,
+    wellnessUse: buildWellnessUse(patients),
     wording: {},
     terminology: {},
   };

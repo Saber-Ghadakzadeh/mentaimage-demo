@@ -87,6 +87,62 @@ export const VALIDATION_INSTRUMENTS = [
 ] as const;
 export type ValidationInstrumentId = (typeof VALIDATION_INSTRUMENTS)[number]["id"];
 
+// ---- Wellness tools: the exercises that already exist in the PulseKey app ----
+// ids match mobile/src/data/wellnessExercises.ts in mentAImage/main, so recommendations
+// and usage logs (WellnessCompletion.exerciseId) map 1:1 to the production app.
+export const WELLNESS_CATEGORIES = [
+  { id: "breathing", label: "Breathing", short: "Guided breath patterns that calm the nervous system." },
+  { id: "grounding", label: "Grounding", short: "Anchor yourself in the present when your mind races." },
+  { id: "somatic", label: "Body & Somatic", short: "Release tension through gentle movement and body awareness." },
+  { id: "cognitive", label: "Cognitive", short: "Tools to step back from sticky thoughts." },
+  { id: "mindfulness", label: "Mindfulness", short: "Practices that build steady, present attention." },
+] as const;
+export type WellnessCategoryId = (typeof WELLNESS_CATEGORIES)[number]["id"];
+
+export const WELLNESS_TOOLS: Array<{ id: string; title: string; category: WellnessCategoryId; minutes: number }> = [
+  { id: "box-breathing", title: "Box Breathing", category: "breathing", minutes: 4 },
+  { id: "4-7-8-breathing", title: "4-7-8 Breathing", category: "breathing", minutes: 3 },
+  { id: "coherent-breathing", title: "Coherent Breathing", category: "breathing", minutes: 5 },
+  { id: "nadi-shodhana", title: "Nadi Shodhana (alternate nostril)", category: "breathing", minutes: 5 },
+  { id: "5-4-3-2-1", title: "5-4-3-2-1 Grounding", category: "grounding", minutes: 5 },
+  { id: "cold-face", title: "Cold Face Reset", category: "grounding", minutes: 2 },
+  { id: "body-scan", title: "Body Scan", category: "somatic", minutes: 8 },
+  { id: "progressive-muscle-relaxation", title: "Progressive Muscle Relaxation", category: "somatic", minutes: 10 },
+  { id: "dbt-stop", title: "DBT STOP Skill", category: "cognitive", minutes: 3 },
+  { id: "name-it-to-tame-it", title: "Name It to Tame It", category: "cognitive", minutes: 4 },
+  { id: "gratitude-trio", title: "Gratitude Trio", category: "mindfulness", minutes: 3 },
+  { id: "loving-kindness", title: "Loving-Kindness", category: "mindfulness", minutes: 6 },
+];
+
+/** Care plan suggestions per category (draft wording for ND review; editable after choosing). */
+export const CARE_PLAN_SUGGESTIONS: Record<"lifestyle" | "nutrition" | "modality", Array<{ title: string; detail: string; schedule?: string }>> = {
+  lifestyle: [
+    { title: "Evening wind-down routine", detail: "Dim lights and no screens for 30 minutes before bed.", schedule: "Every evening" },
+    { title: "Consistent wake time", detail: "Same wake time every day, including weekends.", schedule: "Daily" },
+    { title: "Morning walk or time outdoors", detail: "10 to 20 minutes outside, ideally in daylight.", schedule: "Daily" },
+    { title: "Hydration", detail: "Aim for 6 to 8 glasses of water across the day.", schedule: "Daily" },
+    { title: "Gentle movement", detail: "Stretching, yoga or a walk after meals.", schedule: "Most days" },
+    { title: "Regular meal times", detail: "Three meals at consistent times; avoid skipping breakfast.", schedule: "Daily" },
+    { title: "Screen-free hour", detail: "One hour without screens, for example after dinner.", schedule: "Daily" },
+    { title: "Stress breaks during the workday", detail: "A 2 to 5 minute pause every few hours.", schedule: "Workdays" },
+  ],
+  nutrition: [
+    { title: "Increase fibre from food", detail: "Add one serving of vegetables or legumes to lunch and dinner." },
+    { title: "Protein at breakfast", detail: "Include a source of protein with breakfast." },
+    { title: "Food and symptom notes", detail: "Note meals on days with more symptoms, to review together." },
+    { title: "Reduce late-night eating", detail: "Finish eating 2 to 3 hours before bed." },
+    { title: "Elimination trial (as directed)", detail: "Follow the foods and timeline agreed at the visit." },
+    { title: "Slower, mindful meals", detail: "Chew well and take about 20 minutes for main meals." },
+  ],
+  modality: [
+    { title: "Botanical medicine (as prescribed)", detail: "Preparation, dose and timing as documented by the practitioner." },
+    { title: "Homeopathy (as prescribed)", detail: "Remedy and repetition schedule as documented by the practitioner." },
+    { title: "Hydrotherapy: contrast shower", detail: "Technique and timing as shown at the visit." },
+    { title: "Hydrotherapy: constitutional hydrotherapy", detail: "In-clinic or at home, as documented." },
+    { title: "Acupuncture (in clinic)", detail: "Sessions documented by the practitioner." },
+  ],
+};
+
 export const SELF_CARE_RESOURCES = [
   { id: "r-breath", title: "Two-minute breathing reset", minutes: 2, tag: "Stress" },
   { id: "r-sleep", title: "Wind-down routine checklist", minutes: 4, tag: "Sleep" },

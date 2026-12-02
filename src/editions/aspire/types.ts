@@ -184,6 +184,16 @@ export type ValidationScore = {
   recordedBy: string; // practitioner id
 };
 
+/** One use of a wellness tool (mirrors WellnessCompletion in the production app). */
+export type WellnessUse = {
+  id: string;
+  patientId: string;
+  toolId: string;
+  date: string;
+  minutes: number;
+  endedEarly: boolean;
+};
+
 export type MeasureWordingOverrides = Partial<Record<MeasureId, { label?: string; question?: string }>>;
 
 export type AspireState = {
@@ -199,6 +209,8 @@ export type AspireState = {
   replenishments: ReplenishmentOrder[];
   activity: ActivityEvent[];
   validations: ValidationScore[]; // in-visit questionnaire scores for PulseKey validation
+  wellnessRecs: Record<string, string[]>; // patientId -> wellness tool ids recommended by the ND
+  wellnessUse: WellnessUse[]; // every use is logged, recommended or not
   wording: MeasureWordingOverrides;
   terminology: Record<string, string>; // editable label overrides
 };

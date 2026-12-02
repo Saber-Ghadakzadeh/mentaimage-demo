@@ -1,7 +1,7 @@
 // Practitioner-documented care plan: list by category, add/edit/remove. Never generated.
 import { useState } from "react";
 import { Pencil, Plus, Trash2 } from "lucide-react";
-import { CARE_PLAN_CATEGORY_LABEL } from "../config";
+import { CARE_PLAN_CATEGORY_LABEL, CARE_PLAN_SUGGESTIONS } from "../config";
 import { selectProduct, term, useAspire } from "../store";
 import type { CarePlanCategory, CarePlanItem } from "../types";
 import { Button, Card, EmptyState, formatDate, SimulatedTag } from "../ui";
@@ -11,7 +11,7 @@ const CATEGORIES = Object.keys(CARE_PLAN_CATEGORY_LABEL) as CarePlanCategory[];
 type Draft = Omit<CarePlanItem, "id" | "startDate">;
 const empty = (category: CarePlanCategory = "supplement"): Draft => ({ category, title: "", detail: "", schedule: "", productId: undefined, trackAdherence: category === "supplement" });
 
-export function CarePlanPanel({ patientId }: { patientId: string }) {
+export function CarePlanPanel({ patientId, onOpenWellness }: { patientId: string; onOpenWellness?: () => void }) {
   const { state, dispatch } = useAspire();
   const items = state.carePlans[patientId] ?? [];
   const [adding, setAdding] = useState(false);
@@ -23,7 +23,7 @@ export function CarePlanPanel({ patientId }: { patientId: string }) {
       <SectionTitle aside={!adding && <Button variant="secondary" className="!min-h-8 !px-3 !text-xs" onClick={() => { setAdding(true); setEditingId(null); }}><Plus className="size-3.5" /> Add item</Button>}>{title}</SectionTitle>
       <p className="-mt-2 mb-3 text-[11px] text-[#7C8E93]">Documented by the practitioner. PulseKey does not recommend treatments.</p>
       {adding && (
-        <ItemForm initial={empty()} submitLabel="Add to plan" onCancel={() => setAdding(false)}
+        <ItemForm onOpenWellness={onOpenWellness} initial={empty()} submitLabel="Add to plan" onCancel={() => setAdding(false)}
           onSubmit={(item) => { dispatch({ type: "addCarePlanItem", patientId, item }); setAdding(false); }} />
       )}
       {items.length === 0 && !adding && <EmptyState>Nothing documented yet.</EmptyState>}
@@ -34,7 +34,7 @@ export function CarePlanPanel({ patientId }: { patientId: string }) {
             <ul className="space-y-2">
               {items.filter((i) => i.category === cat).map((item) => editingId === item.id ? (
                 <li key={item.id}>
-                  <ItemForm initial={item} submitLabel="Save changes" onCancel={() => setEditingId(null)}
+                  <ItemForm onOpenWellness={onOpenWellness} initial={item} submitLabel="Save changes" onCancel={() => setEditingId(null)}
                     onSubmit={(d) => { dispatch({ type: "updateCarePlanItem", patientId, item: { ...item, ...d } }); setEditingId(null); }} />
                 </li>
               ) : (
@@ -60,7 +60,7 @@ export function CarePlanPanel({ patientId }: { patientId: string }) {
   );
 }
 
-function ItemForm({ initial, submitLabel, onSubmit, onCancel }: { initial: Draft; submitLabel: string; onSubmit: (d: Draft) => void; onCancel: () => void }) {
+function ItemForm({ initial, submitLabel, onSubmit, onCancel, onOpenWellness }: { initial: Draft; submitLabel: string; onSubmit: (d: Draft) => void; onCancel: () => void; onOpenWellness?: () => void }) {
   const { state } = useAspire();
   const [d, setD] = useState<Draft>({ category: initial.category, title: initial.title, detail: initial.detail, schedule: initial.schedule ?? "", productId: initial.productId, trackAdherence: initial.trackAdherence });
   const set = (patch: Partial<Draft>) => setD((prev) => ({ ...prev, ...patch }));
@@ -87,6 +87,18 @@ function ItemForm({ initial, submitLabel, onSubmit, onCancel }: { initial: Draft
           </div>
         )}
       </div>
+      {d.category !== "supplement" && (
+        <div>
+          <label className={labelClass}>Suggestions</label>
+          <select className={inputClass} value="" onChange={(e) => { const sug = CARE_PLAN_SUGGESTIONS[d.category as "lifestyle" | "nutrition" | "modality"][Number(e.target.value)]; if (sug) set({ title: sug.title, detail: sug.detail, schedule: sug.schedule ?? d.schedule }); }}>
+            <option value="">Choose a suggestion, or write your own below…</option>
+            {CARE_PLAN_SUGGESTIONS[d.category as "lifestyle" | "nutrition" | "modality"].map((sug, i) => <option key={sug.title} value={i}>{sug.title}</option>)}
+          </select>
+          {d.category === "lifestyle" && onOpenWellness && (
+            <p className="mt-1.5 text-[11px] text-[#5E767E]">Breathing, grounding and relaxation exercises are in the PulseKey app. <button type="button" onClick={onOpenWellness} className="font-bold text-[#147D79] underline-offset-2 hover:underline">Recommend wellness tools</button></p>
+          )}
+        </div>
+      )}
       <div className="grid gap-3 sm:grid-cols-2">
         <div><label className={labelClass}>Title</label><input className={inputClass} value={d.title} onChange={(e) => set({ title: e.target.value })} placeholder="e.g. Evening wind-down routine" /></div>
         <div><label className={labelClass}>Schedule (as documented)</label><input className={inputClass} value={d.schedule ?? ""} onChange={(e) => set({ schedule: e.target.value })} placeholder="e.g. 1 capsule with dinner" /></div>
