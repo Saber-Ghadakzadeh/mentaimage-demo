@@ -6,7 +6,7 @@ import { BellPlus, ChevronDown, ChevronRight, ClipboardList, Database, Sparkles,
 import { formatDate } from "../ui";
 import { MEASURES } from "../config";
 import { measureLabel, selectProgram, useAspire } from "../store";
-import { CHANGE_LABEL, CHANGE_TONE, PERIOD_LABEL, summarizePatient, type PatientSummary, type PeriodKey } from "../summary";
+import { CHANGE_LABEL, CHANGE_TONE, PERIOD_LABEL, pulseKeyStatus, summarizePatient, type PatientSummary, type PeriodKey } from "../summary";
 import type { Patient } from "../types";
 import { CarePlanPanel } from "./CarePlanPanel";
 import { EvidenceTable } from "./EvidenceTable";
@@ -67,15 +67,16 @@ function PatientChartCard({ patient, rows, period, onSelect, onPeriod }: { patie
   );
 }
 
-function rowChips(s: PatientSummary): Array<{ text: string; tone: "bad" | "good" | "muted" }> {
+function rowChips(s: PatientSummary, pulseKeyOverdue: boolean): Array<{ text: string; tone: "bad" | "good" | "muted" }> {
   const chips: Array<{ text: string; tone: "bad" | "good" | "muted" }> = [];
   if (s.openConcerns.length) chips.push({ text: `${s.openConcerns.length} concern to review`, tone: "bad" });
   if (s.crossSymptom) chips.push({ text: "Change outside presenting concern", tone: "good" });
-  if (s.missedDates.length >= 2) chips.push({ text: `${s.missedDates.length} missed check-ins`, tone: "muted" });
+  if (pulseKeyOverdue) chips.push({ text: "PulseKey due", tone: "muted" });
   return chips;
 }
 
 function PriorityList({ rows, selectedId, onSelect }: { rows: PatientRow[]; selectedId: string; onSelect: (id: string) => void }) {
+  const { state } = useAspire();
   const chipClass = { bad: "bg-[#FFB5A5]/20 text-[#FFD3C9]", good: "bg-[#D9F06F]/15 text-[#E8F79D]", muted: "bg-white/10 text-white/60" } as const;
   return (
     <section className="rounded-[30px] border border-white/15 bg-white/10 p-5 backdrop-blur-2xl sm:p-7">
@@ -83,7 +84,7 @@ function PriorityList({ rows, selectedId, onSelect }: { rows: PatientRow[]; sele
       <p className="mt-1 text-sm text-white/55">Patients with something new since their last visit appear first.</p>
       <div className="mt-5 divide-y divide-white/10">
         {rows.map(({ patient, summary }) => {
-          const chips = rowChips(summary);
+          const chips = rowChips(summary, pulseKeyStatus(state, patient.id).overdue);
           const active = patient.id === selectedId;
           return (
             <button key={patient.id} onClick={() => onSelect(patient.id)}
@@ -115,6 +116,7 @@ function SummaryPanel({ patient, period }: { patient: Patient; period: PeriodKey
   const carePlanCount = state.carePlans[patient.id]?.length ?? 0;
   const lines = summary.measures.filter((m) => m.category !== "not_enough_data" || m.isPresentingConcern);
   const quote = summary.unexpectedChanges[summary.unexpectedChanges.length - 1];
+  const pk = pulseKeyStatus(state, patient.id);
 
   return (
     <aside className="min-w-0 self-start rounded-[30px] bg-[#F4F7EB] p-5 text-[#123F4D] shadow-2xl shadow-[#052D3B]/20 sm:p-6">
@@ -136,7 +138,8 @@ function SummaryPanel({ patient, period }: { patient: Patient; period: PeriodKey
           );
         })}
         <li className="flex items-center justify-between py-2.5 text-sm font-semibold"><span className="pl-[18px]">Adherence</span><span className="font-bold">{summary.adherencePct === null ? "Not logged" : `${summary.adherencePct}%`}</span></li>
-        <li className="flex items-center justify-between py-2.5 text-sm font-semibold"><span className="pl-[18px]">Check-ins completed</span><span className="font-bold">{summary.checkInsCompleted}/{summary.checkInsScheduled}</span></li>
+        <li className="flex items-center justify-between py-2.5 text-sm font-semibold"><span className="pl-[18px]">Check-ins completed</span><span className="font-bold">{summary.checkInsCompleted} of {summary.checkInsScheduled}</span></li>
+        <li className="flex items-center justify-between py-2.5 text-sm font-semibold"><span className="pl-[18px]">PulseKey weekly minimum</span><span className={`font-bold ${pk.overdue ? "text-[#A03E31]" : "text-[#1E6F4A]"}`}>{pk.overdue || !pk.lastDate ? "Due now" : `Met · last ${formatDate(pk.lastDate)}`}</span></li>
       </ul>
 
       {summary.crossSymptom && (
@@ -162,7 +165,7 @@ function SummaryPanel({ patient, period }: { patient: Patient; period: PeriodKey
       <div className="mt-5 grid gap-2">
         <DrawerButton icon={BellPlus} label="Remind me to ask" meta={scheduledFollowUps ? `${scheduledFollowUps} scheduled` : "Add a question for a future check-in"} onClick={() => setDrawer("followups")} />
         <DrawerButton icon={ClipboardList} label="Care plan & products" meta={`${carePlanCount} items`} onClick={() => setDrawer("careplan")} />
-        <DrawerButton icon={Database} label="All trends & data" meta="See the check-ins behind this summary" onClick={() => setDrawer("data")} />
+        <DrawerButton icon={Database} label="All trends, data & score checks" meta="Check-ins behind this summary, PulseKey, visit scores" onClick={() => setDrawer("data")} />
       </div>
       <p className="mt-4 text-[11px] leading-relaxed text-[#7C8E93]">{program?.name} · {MEASURES[patient.primaryMeasure] ? measureLabel(state, patient.primaryMeasure) : ""} is the presenting measure. Not a diagnosis; summaries are calculated from self-reported check-ins.</p>
 
@@ -173,7 +176,7 @@ function SummaryPanel({ patient, period }: { patient: Patient; period: PeriodKey
 
 function DrawerButton({ icon: Icon, label, meta, onClick }: { icon: typeof BellPlus; label: string; meta: string; onClick: () => void }) {
   return (
-    <button onClick={onClick} className="flex items-center gap-3 rounded-2xl border border-[#123F52]/10 bg-white px-4 py-3 text-left transition hover:border-[#17A7A3]/40">
+    <button onClick={onClick} className="flex w-full min-w-0 items-center gap-3 rounded-2xl border border-[#123F52]/10 bg-white px-4 py-3 text-left transition hover:border-[#17A7A3]/40">
       <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-[#E7F7F1] text-[#118985]"><Icon className="size-4" /></span>
       <span className="min-w-0 flex-1"><span className="block text-sm font-bold">{label}</span><span className="block truncate text-xs text-[#7C8E93]">{meta}</span></span>
       <ChevronDown className="size-4 -rotate-90 text-[#7C8E93]" />
@@ -182,7 +185,7 @@ function DrawerButton({ icon: Icon, label, meta, onClick }: { icon: typeof BellP
 }
 
 function Drawer({ patient, summary, kind, onClose }: { patient: Patient; summary: PatientSummary; kind: Exclude<DrawerKind, null>; onClose: () => void }) {
-  const title = { followups: "Remind me to ask", careplan: "Care plan & products", data: "All trends & data" }[kind];
+  const title = { followups: "Remind me to ask", careplan: "Care plan & products", data: "All trends, data & score checks" }[kind];
   return (
     <div className="fixed inset-0 z-[90] flex justify-end bg-[#082D3D]/50 backdrop-blur-sm" onMouseDown={onClose}>
       <div role="dialog" aria-label={title} onMouseDown={(e) => e.stopPropagation()}

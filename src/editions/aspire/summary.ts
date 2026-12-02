@@ -1,6 +1,6 @@
 // Deterministic "Since last visit" summaries derived ONLY from the check-in records.
 // No generative AI. No causal claims. Every number can be traced to the rows returned in `evidence`.
-import { DEMO_TODAY, MEASURES, SUMMARY_MEASURES } from "./config";
+import { DEMO_TODAY, MEASURES, PULSEKEY_MAX_GAP_DAYS, SUMMARY_MEASURES } from "./config";
 import { addDays, daysBetween } from "./seed";
 import type { AspireState, CheckIn, MeasureId, Patient } from "./types";
 
@@ -175,6 +175,17 @@ export function trendSeries(state: AspireState, patientId: string, sinceDate?: s
   return patientCheckIns(state, patientId)
     .filter((c) => c.status === "completed" && (!sinceDate || c.date >= sinceDate))
     .map((c) => ({ date: c.date, label: c.date.slice(5), ...c.values }));
+}
+
+export type PulseKeyStatus = { lastDate: string | null; daysSince: number | null; dueBy: string; daysLeft: number; overdue: boolean };
+
+/** PulseKey weekly minimum: due PULSEKEY_MAX_GAP_DAYS after the last completed PulseKey check-in. */
+export function pulseKeyStatus(state: AspireState, patientId: string): PulseKeyStatus {
+  const done = patientCheckIns(state, patientId).filter((c) => c.pulseKey && c.date <= DEMO_TODAY);
+  const lastDate = done.length ? done[done.length - 1].date : null;
+  const dueBy = lastDate ? addDays(lastDate, PULSEKEY_MAX_GAP_DAYS) : DEMO_TODAY;
+  const daysLeft = daysBetween(DEMO_TODAY, dueBy);
+  return { lastDate, daysSince: lastDate ? daysBetween(lastDate, DEMO_TODAY) : null, dueBy, daysLeft, overdue: daysLeft <= 0 };
 }
 
 /** Simple priority score for ordering the practitioner's patient list (higher = review first). */

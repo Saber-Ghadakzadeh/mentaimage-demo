@@ -3,8 +3,8 @@ import { AudioLines, CalendarDays, CheckCircle2, ChevronRight, ClipboardList } f
 import { DEMO_TODAY, FREQUENCY_DAYS, FREQUENCY_LABEL } from "../config";
 import { addDays } from "../seed";
 import { selectPatient, selectProgram, useAspire } from "../store";
-import { summarizePatient } from "../summary";
-import { Pill, formatDate } from "../ui";
+import { pulseKeyStatus, summarizePatient } from "../summary";
+import { formatDate } from "../ui";
 import { SupplementsCard } from "./Supplements";
 import { TrendsCard } from "./Trends";
 import { CarePlanCard, ResourcesCard } from "./CarePlanAndResources";
@@ -25,6 +25,11 @@ export function PatientHome({ patientId, wide, onCheckIn, onPulseKey }: { patien
   const dueToday = nextCheckIn <= DEMO_TODAY && !doneToday;
   const firstName = patient.name.split(" ")[0];
   const pulseKeyDoneToday = !!today?.pulseKey && today.source === "demo-session";
+  const pk = pulseKeyStatus(state, patientId);
+  // Weekly minimum: once PulseKey is due, it comes first before the other check-in questions.
+  const pulseKeyFirst = pk.overdue && !pulseKeyDoneToday;
+  const pkLabel = pulseKeyDoneToday ? "Done today" : pk.daysLeft < 0 ? "Overdue" : pk.daysLeft === 0 ? "Due today" : `Due within ${pk.daysLeft} day${pk.daysLeft === 1 ? "" : "s"}`;
+  const pkProgress = Math.max(0, Math.min(1, (pk.daysSince ?? 7) / 7));
 
   const left = (
     <>
@@ -42,26 +47,39 @@ export function PatientHome({ patientId, wide, onCheckIn, onPulseKey }: { patien
         <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#147D79]">{doneToday ? "Done for today" : dueToday ? "Due today" : "Check in any time"}</p>
         <h2 className="font-display mt-2 text-2xl font-semibold">{doneToday ? "Thanks for checking in" : "Ready for today's check-in?"}</h2>
         <p className="mt-1 text-sm text-[#62777D]">{program?.name ?? "Monitoring program"} · about 2 minutes</p>
-        <button type="button" onClick={onCheckIn}
+        {pulseKeyFirst && <p className="mt-3 rounded-xl bg-[#FFF3D6] px-3 py-2 text-xs font-semibold text-[#7A5D0E]">Your weekly PulseKey check-in is due, so it comes first today. Your other questions follow.</p>}
+        <button type="button" onClick={pulseKeyFirst ? onPulseKey : onCheckIn}
           className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-[#123F52] px-5 py-3.5 text-sm font-bold text-white transition hover:bg-[#1A5367] focus:outline-none focus-visible:ring-4 focus-visible:ring-[#17A7A3]/40">
-          {doneToday ? <><CheckCircle2 className="size-4" /> Update today's check-in</> : <><ClipboardList className="size-4" /> Start check-in</>}
+          {pulseKeyFirst ? <><AudioLines className="size-4" /> Start with PulseKey</> : doneToday ? <><CheckCircle2 className="size-4" /> Update today's check-in</> : <><ClipboardList className="size-4" /> Start check-in</>}
           <ChevronRight className="size-4" />
         </button>
       </article>
 
-      {(
-        <button type="button" onClick={onPulseKey}
-          className="group flex w-full items-center gap-4 rounded-[24px] border border-white/15 bg-white/10 p-5 text-left backdrop-blur-xl transition hover:bg-white/15 focus:outline-none focus-visible:ring-4 focus-visible:ring-[#D9F06F]/30">
+      <button type="button" onClick={onPulseKey}
+        className="group w-full rounded-[24px] border border-white/15 bg-white/10 p-5 text-left backdrop-blur-xl transition hover:bg-white/15 focus:outline-none focus-visible:ring-4 focus-visible:ring-[#D9F06F]/30">
+        <span className="flex items-center gap-4">
           <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-[#D9F06F] text-[#103F52]"><AudioLines className="size-6" /></span>
           <span className="min-w-0 flex-1">
-            <span className="block text-xs font-bold uppercase tracking-wider text-[#D9F06F]">{pulseKeyDoneToday ? "Done for today" : "Daily"}</span>
+            <span className={`block text-xs font-bold uppercase tracking-wider ${pulseKeyFirst ? "text-[#FFD19D]" : "text-[#D9F06F]"}`}>PulseKey · {pkLabel}</span>
             <span className="font-display block text-lg font-semibold">Say it or draw it</span>
-            <span className="block text-sm text-white/60">Daily PulseKey check-in · voice and drawing</span>
-            {pulseKeyDoneToday && <Pill tone="good" className="mt-1.5">Completed today</Pill>}
+            <span className="block text-sm text-white/60">Voice and drawing · required at least once a week</span>
           </span>
           <ChevronRight className="size-6 shrink-0 text-white/70 transition group-hover:translate-x-0.5" />
-        </button>
-      )}
+        </span>
+        <span className="mt-4 block">
+          <span className="block h-1.5 overflow-hidden rounded-full bg-white/12">
+            <span className={`block h-full rounded-full ${pulseKeyDoneToday ? "bg-[#D9F06F]" : pulseKeyFirst ? "bg-[#FFB5A5]" : "bg-[#A9E7E2]"}`} style={{ width: `${pulseKeyDoneToday ? 100 : Math.round(pkProgress * 100)}%` }} />
+          </span>
+          <span className="mt-1.5 flex justify-between text-[11px] text-white/50">
+            <span>{pk.lastDate ? `Last done ${formatDate(pk.lastDate)}` : "Not done yet"}</span>
+            <span>{pulseKeyDoneToday ? `Next due ${formatDate(addDays(DEMO_TODAY, 7))}` : `Due by ${formatDate(pk.dueBy)}`}</span>
+          </span>
+        </span>
+      </button>
+
+      <p className="rounded-2xl border border-white/12 bg-white/6 px-4 py-3 text-sm leading-relaxed text-white/75">
+        <span className="font-semibold text-white">Not required every day.</span> The more often you check in, especially in your first few weeks, the more your ND can see what's working.
+      </p>
 
       <p className="flex items-start gap-2 px-1 text-xs leading-relaxed text-white/55">
         <CalendarDays className="mt-0.5 size-4 shrink-0" />

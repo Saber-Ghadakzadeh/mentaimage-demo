@@ -7,6 +7,7 @@ import { CheckCircle2, Monitor, Smartphone, X } from "lucide-react";
 import { AuthenticPulseKeyFlow, type PulseKeyResult } from "../../../app/components/AuthenticPulseKeyFlow";
 import { DEMO_TODAY, DISCLAIMER_LONG } from "../config";
 import { selectPatient, useAspire } from "../store";
+import { pulseKeyStatus } from "../summary";
 import { PatientHome } from "./PatientHome";
 import { CheckInFlow } from "./CheckInFlow";
 
@@ -90,11 +91,14 @@ function PatientViews({ patientId, view, setView, wide }: { patientId: string; v
   const { state, dispatch } = useAspire();
   const [banner, setBanner] = useState<string | null>(null);
 
-  if (view === "checkin") {
+  // Weekly PulseKey minimum is enforced: if it is due and not done today, PulseKey comes first.
+  const today = state.checkIns.find((c) => c.patientId === patientId && c.date === DEMO_TODAY);
+  const pulseKeyDue = pulseKeyStatus(state, patientId).overdue && !(today?.pulseKey && today.source === "demo-session");
+  if (view === "checkin" && !pulseKeyDue) {
     return <CheckInFlow patientId={patientId} onExit={() => setView("home")} />;
   }
 
-  if (view === "pulsekey") {
+  if (view === "pulsekey" || view === "checkin") {
     const save = (result: PulseKeyResult) => {
       // submitCheckIn replaces today's record, so carry forward anything already logged today.
       const today = state.checkIns.find((c) => c.patientId === patientId && c.date === DEMO_TODAY);
@@ -114,7 +118,8 @@ function PatientViews({ patientId, view, setView, wide }: { patientId: string; v
         },
       });
       setBanner("Today's PulseKey check-in saved and shared with your clinic.");
-      setView("home");
+      // If PulseKey was required first, continue straight into the daily questions.
+      setView(view === "checkin" ? "checkin" : "home");
     };
     return (
       <div className="bg-[#104E68]">

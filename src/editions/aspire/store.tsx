@@ -4,7 +4,7 @@ import { createContext, useContext, useEffect, useMemo, useReducer } from "react
 import { DEMO_TODAY, MEASURES, STORAGE_KEY } from "./config";
 import { createSeedState, SEED_VERSION } from "./seed";
 import type {
-  ActivityEvent, AspireState, CarePlanItem, CheckIn, FollowUpPrompt, MeasureId, Practitioner, Program, RefillRequest,
+  ActivityEvent, AspireState, CarePlanItem, ValidationScore, CheckIn, FollowUpPrompt, MeasureId, Practitioner, Program, RefillRequest,
 } from "./types";
 
 export type CheckInSubmission = {
@@ -39,7 +39,9 @@ export type Action =
   | { type: "markConcernReviewed"; checkInId: string; reviewed?: boolean }
   | { type: "updatePractitionerPrefs"; practitionerId: string; preferences: Partial<Practitioner["preferences"]> }
   | { type: "setMeasureWording"; measureId: MeasureId; label?: string; question?: string }
-  | { type: "setTerm"; key: string; value: string };
+  | { type: "setTerm"; key: string; value: string }
+  | { type: "recordValidation"; patientId: string; instrument: ValidationScore["instrument"]; score: number; date: string; recordedBy: string }
+  | { type: "removeValidation"; id: string };
 
 let counter = 0;
 const uid = (prefix: string) => `${prefix}-${Date.now().toString(36)}-${(counter++).toString(36)}`;
@@ -171,6 +173,12 @@ function reducer(state: AspireState, action: Action): AspireState {
       return { ...state, wording: { ...state.wording, [action.measureId]: { ...state.wording[action.measureId], ...(action.label !== undefined ? { label: action.label } : {}), ...(action.question !== undefined ? { question: action.question } : {}) } } };
     case "setTerm":
       return { ...state, terminology: { ...state.terminology, [action.key]: action.value } };
+
+    case "recordValidation":
+      if (!Number.isFinite(action.score)) return state;
+      return { ...state, validations: [...state.validations, { id: uid("VS"), patientId: action.patientId, instrument: action.instrument, score: action.score, date: action.date, recordedBy: action.recordedBy }] };
+    case "removeValidation":
+      return { ...state, validations: state.validations.filter((v) => v.id !== action.id) };
   }
 }
 

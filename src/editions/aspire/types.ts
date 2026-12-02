@@ -175,6 +175,15 @@ export type ActivityEvent = {
   patientId?: string; // operational link inside the clinic only; never exported to manufacturer view
 };
 
+export type ValidationScore = {
+  id: string;
+  patientId: string;
+  date: string; // visit date
+  instrument: "pss10" | "cbi-personal";
+  score: number;
+  recordedBy: string; // practitioner id
+};
+
 export type MeasureWordingOverrides = Partial<Record<MeasureId, { label?: string; question?: string }>>;
 
 export type AspireState = {
@@ -189,6 +198,7 @@ export type AspireState = {
   refills: RefillRequest[];
   replenishments: ReplenishmentOrder[];
   activity: ActivityEvent[];
+  validations: ValidationScore[]; // in-visit questionnaire scores for PulseKey validation
   wording: MeasureWordingOverrides;
   terminology: Record<string, string>; // editable label overrides
 };

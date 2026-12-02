@@ -6,7 +6,7 @@ import type {
   RefillRequest, ReplenishmentOrder,
 } from "./types";
 
-export const SEED_VERSION = 5;
+export const SEED_VERSION = 6;
 
 // ---------- utilities ----------
 export function addDays(iso: string, days: number): string {
@@ -257,7 +257,7 @@ function buildCheckIns(spec: PatientSpec, frequency: Frequency, carePlan: CarePl
       tolerability: concern ? concern.level : "none",
       concern: concern?.text, concernReviewed: concern?.reviewed ?? (concern ? false : undefined),
       unexpectedChange: unexpected?.text, reflection: reflection?.text, source: "seed",
-      pulseKey: hash(id) % 7 !== 0 ? { voice: 3, drawing: 2, stress: values.stress ?? 5 } : undefined,
+      pulseKey: hash(id) % 7 !== 0 && !(spec.id === "AH-03" && daysAgo <= 9) ? { voice: 3, drawing: 2, stress: values.stress ?? 5 } : undefined,
     });
   }
   return out;
@@ -330,6 +330,11 @@ export function createSeedState(): AspireState {
     refills,
     replenishments,
     activity: activity.sort((a, b) => a.date.localeCompare(b.date)),
+    validations: [
+      { id: "VS-AH-01-1", patientId: "AH-01", date: addDays(DEMO_TODAY, -42), instrument: "pss10", score: 24, recordedBy: "ND-A" },
+      { id: "VS-AH-01-2", patientId: "AH-01", date: addDays(DEMO_TODAY, -18), instrument: "pss10", score: 19, recordedBy: "ND-A" },
+      { id: "VS-AH-12-1", patientId: "AH-12", date: addDays(DEMO_TODAY, -14), instrument: "pss10", score: 27, recordedBy: "ND-C" },
+    ],
     wording: {},
     terminology: {},
   };

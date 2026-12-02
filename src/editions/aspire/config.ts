@@ -76,6 +76,17 @@ export const PROGRAM_TEMPLATES: ProgramTemplate[] = [
   { id: "tpl-general", name: "General between-visit baseline", description: "A light weekly snapshot across all core areas.", questionIds: ["q-sleepQuality", "q-energy", "q-digestion", "q-bowelRegularity", "q-mood", "q-stress", "q-adherence", "q-tolerability", "q-unexpected"], frequency: "weekly" },
 ];
 
+/** PulseKey (voice + drawing) must be completed at least once in this many days. */
+export const PULSEKEY_MAX_GAP_DAYS = 7;
+
+/** Validated questionnaires an ND can record at a visit, to compare with PulseKey scores.
+ *  Licensing must be confirmed before production use (see pilot plan). */
+export const VALIDATION_INSTRUMENTS = [
+  { id: "pss10", label: "PSS-10 (Perceived Stress Scale)", min: 0, max: 40, higherIs: "more stress" },
+  { id: "cbi-personal", label: "CBI personal burnout (Copenhagen)", min: 0, max: 100, higherIs: "more burnout" },
+] as const;
+export type ValidationInstrumentId = (typeof VALIDATION_INSTRUMENTS)[number]["id"];
+
 export const SELF_CARE_RESOURCES = [
   { id: "r-breath", title: "Two-minute breathing reset", minutes: 2, tag: "Stress" },
   { id: "r-sleep", title: "Wind-down routine checklist", minutes: 4, tag: "Sleep" },
