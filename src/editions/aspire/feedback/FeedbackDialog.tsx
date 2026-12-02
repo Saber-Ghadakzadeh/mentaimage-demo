@@ -1,6 +1,7 @@
 // Review feedback for the Aspire pilot demo. No backend: submit opens a prefilled email,
 // with a copy-to-clipboard fallback. A draft is kept in this browser's localStorage only.
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { useLocation } from "react-router";
 import { Check, Copy, Mail, MessageSquareText, X } from "lucide-react";
 import { FEEDBACK_EMAIL } from "../config";
@@ -129,7 +130,7 @@ function FeedbackModal({ onClose, context }: { onClose: () => void; context?: st
   return (
     <div className="fixed inset-0 z-[100] flex items-end justify-center bg-[#0B2733]/45 p-0 sm:items-center sm:p-4" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
       <div role="dialog" aria-modal="true" aria-labelledby="aspire-feedback-title"
-        className="flex max-h-[92vh] w-full max-w-2xl flex-col overflow-hidden rounded-t-3xl bg-[#F5F8F6] shadow-2xl sm:rounded-3xl">
+        className="flex max-h-[92dvh] w-full max-w-2xl flex-col overflow-hidden rounded-t-3xl bg-[#F5F8F6] shadow-2xl sm:rounded-3xl">
         <div className="flex items-start justify-between gap-3 border-b border-[#123F52]/10 bg-white px-5 py-4">
           <div>
             <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#17A7A3]">Prototype review</p>
@@ -214,7 +215,8 @@ export function FeedbackButton({ context, compact }: { context?: string; compact
         className={`inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#17A7A3] font-bold text-white shadow-sm transition hover:bg-[#118985] focus:outline-none focus-visible:ring-4 focus-visible:ring-[#17A7A3]/30 ${compact ? "px-3 py-2 text-xs" : "min-h-11 px-5 text-sm"}`}>
         <MessageSquareText className={compact ? "size-3.5" : "size-4"} /> Share feedback
       </button>
-      {open && <FeedbackModal context={context} onClose={() => setOpen(false)} />}
+      {/* Portal to <body>: a blurred/sticky ancestor (the top bar) would otherwise clip a fixed overlay. */}
+      {open && createPortal(<FeedbackModal context={context} onClose={() => setOpen(false)} />, document.body)}
     </>
   );
 }
