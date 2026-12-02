@@ -49,14 +49,14 @@ export function PatientHome({ patientId, wide, onCheckIn, onPulseKey }: { patien
         </button>
       </article>
 
-      {program?.pulseKeyWeekly && (
+      {(
         <button type="button" onClick={onPulseKey}
           className="group flex w-full items-center gap-4 rounded-[24px] border border-white/15 bg-white/10 p-5 text-left backdrop-blur-xl transition hover:bg-white/15 focus:outline-none focus-visible:ring-4 focus-visible:ring-[#D9F06F]/30">
           <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-[#D9F06F] text-[#103F52]"><AudioLines className="size-6" /></span>
           <span className="min-w-0 flex-1">
-            <span className="block text-xs font-bold uppercase tracking-wider text-[#D9F06F]">Weekly · optional</span>
+            <span className="block text-xs font-bold uppercase tracking-wider text-[#D9F06F]">{pulseKeyDoneToday ? "Done for today" : "Daily"}</span>
             <span className="font-display block text-lg font-semibold">Say it or draw it</span>
-            <span className="block text-sm text-white/60">Weekly PulseKey reflection · voice and drawing</span>
+            <span className="block text-sm text-white/60">Daily PulseKey check-in · voice and drawing</span>
             {pulseKeyDoneToday && <Pill tone="good" className="mt-1.5">Completed today</Pill>}
           </span>
           <ChevronRight className="size-6 shrink-0 text-white/70 transition group-hover:translate-x-0.5" />

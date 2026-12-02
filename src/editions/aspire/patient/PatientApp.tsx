@@ -113,12 +113,12 @@ function PatientViews({ patientId, view, setView, wide }: { patientId: string; v
           pulseKey: { voice: result.voiceCompleted, drawing: result.drawingCompleted, stress: result.stress },
         },
       });
-      setBanner("Weekly PulseKey reflection saved and shared with your clinic.");
+      setBanner("Today's PulseKey check-in saved and shared with your clinic.");
       setView("home");
     };
     return (
       <div className="bg-[#104E68]">
-        <AuthenticPulseKeyFlow onExit={() => setView("home")} onComplete={save} />
+        <AuthenticPulseKeyFlow timeframe="day" onExit={() => setView("home")} onComplete={save} />
       </div>
     );
   }

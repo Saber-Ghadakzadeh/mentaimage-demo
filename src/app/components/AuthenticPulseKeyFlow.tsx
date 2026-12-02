@@ -43,6 +43,8 @@ export interface PulseKeyResult {
 interface AuthenticPulseKeyFlowProps {
   onExit: () => void;
   onComplete: (result: PulseKeyResult) => void;
+  /** Wording timeframe. Defaults to "week" (original demo); the Aspire edition uses "day". */
+  timeframe?: "week" | "day";
 }
 
 type DirectionKind = "day" | "tension" | "energy";
@@ -453,6 +455,13 @@ function VoiceAssessment({ onComplete }: { onComplete: (count: number) => void }
   );
 }
 
+const dailyReflectionQuestions = [
+  "What made today challenging, in one sentence?",
+  "What helped, even a little?",
+  "What would you like to carry into tomorrow?",
+  "Is there anything you want to remember for your next appointment?",
+];
+
 const reflectionQuestions = [
   "What made this week challenging, in one sentence?",
   "What helped, even a little?",
@@ -460,7 +469,9 @@ const reflectionQuestions = [
   "Is there anything you want to remember for your next appointment?",
 ];
 
-export function AuthenticPulseKeyFlow({ onExit, onComplete }: AuthenticPulseKeyFlowProps) {
+export function AuthenticPulseKeyFlow({ onExit, onComplete, timeframe = "week" }: AuthenticPulseKeyFlowProps) {
+  const period = timeframe === "day" ? "today" : "this week";
+  const questions = timeframe === "day" ? dailyReflectionQuestions : reflectionQuestions;
   const [stage, setStage] = useState<Stage>("intro");
   const [assessmentMode, setAssessmentMode] = useState<"brief" | "extended">("extended");
   const [dayDirection, setDayDirection] = useState("");
@@ -517,7 +528,7 @@ export function AuthenticPulseKeyFlow({ onExit, onComplete }: AuthenticPulseKeyF
         <main className="mx-auto max-w-2xl px-5 pb-12 pt-8 sm:px-8 sm:pt-12">
           <FlowLogo />
           <h1 className="mt-8 text-4xl font-bold sm:text-5xl">PulseKey™</h1>
-          <p className="mt-5 text-lg leading-relaxed text-white/72">A guided multimodal check-in that helps you reflect on stress, energy and your week between appointments.</p>
+          <p className="mt-5 text-lg leading-relaxed text-white/72">A guided multimodal check-in that helps you reflect on stress, energy and {timeframe === "day" ? "your day" : "your week"} between appointments.</p>
           <div className="mt-8 space-y-4">
             {[
               ["1", "Rate your current state", "Direction, descriptive words and self-reported ratings"],
@@ -543,8 +554,8 @@ export function AuthenticPulseKeyFlow({ onExit, onComplete }: AuthenticPulseKeyF
       {stage === "tension-words" && <WordQuestion kind="tension" direction={tensionDirection} selected={tensionWords} custom={tensionCustom} onSelected={setTensionWords} onCustom={setTensionCustom} onContinue={() => setStage("energy-direction")} />}
       {stage === "energy-direction" && <DirectionQuestion kind="energy" selected={energyDirection} onSelect={setEnergyDirection} onContinue={() => setStage("energy-words")} />}
       {stage === "energy-words" && <WordQuestion kind="energy" direction={energyDirection} selected={energyWords} custom={energyCustom} onSelected={setEnergyWords} onCustom={setEnergyCustom} onContinue={() => setStage("stress")} />}
-      {stage === "stress" && <NumberQuestion title="On a scale of 1 to 10, how would you rate your overall stress level this week?" min={1} max={10} lowLabel="not stressed at all" highLabel="extremely stressed" value={stress} onChange={setStress} onContinue={() => setStage("burnout")} />}
-      {stage === "burnout" && <NumberQuestion title="How burned out have you felt this week?" min={1} max={5} lowLabel="not burned out" highLabel="very burned out" value={burnout} onChange={setBurnout} onContinue={() => setStage(assessmentMode === "extended" ? "drawing-intro" : "reflection")} onInfo={() => setBurnoutInfo(true)} />}
+      {stage === "stress" && <NumberQuestion title={`On a scale of 1 to 10, how would you rate your overall stress level ${period}?`} min={1} max={10} lowLabel="not stressed at all" highLabel="extremely stressed" value={stress} onChange={setStress} onContinue={() => setStage("burnout")} />}
+      {stage === "burnout" && <NumberQuestion title={`How burned out have you felt ${period}?`} min={1} max={5} lowLabel="not burned out" highLabel="very burned out" value={burnout} onChange={setBurnout} onContinue={() => setStage(assessmentMode === "extended" ? "drawing-intro" : "reflection")} onInfo={() => setBurnoutInfo(true)} />}
       {burnoutInfo && <div className="fixed inset-0 z-50 grid place-items-center bg-[#071F2B]/75 p-5 backdrop-blur-sm"><div role="dialog" aria-modal="true" className="max-w-md rounded-3xl bg-white p-6 text-[#20343C] shadow-2xl"><div className="flex items-start justify-between"><h2 className="text-xl font-bold text-[#123F52]">About this question</h2><button onClick={() => setBurnoutInfo(false)} className="grid size-9 place-items-center rounded-full bg-slate-100"><X className="size-4" /></button></div><p className="mt-4 text-sm leading-relaxed text-[#60747B]">This asks about your own experience of exhaustion or depletion. It is not a diagnostic assessment and does not establish a clinical condition.</p><button onClick={() => setBurnoutInfo(false)} className="mt-6 w-full rounded-xl bg-[#104E68] py-3 font-bold text-white">Got it</button></div></div>}
       {stage === "drawing-intro" && (
         <main className="mx-auto max-w-2xl px-5 pb-10 pt-10 sm:px-8 sm:pt-14">
@@ -572,7 +583,7 @@ export function AuthenticPulseKeyFlow({ onExit, onComplete }: AuthenticPulseKeyF
           <p className="text-center text-sm text-white/58">Step 3 of 3</p>
           <h1 className="mt-7 text-3xl font-bold">Reflection</h1>
           <p className="mt-2 text-base text-white/60">Question {reflectionIndex + 1} of 4</p>
-          <label className="mt-8 text-xl font-medium leading-relaxed sm:text-2xl">{reflectionQuestions[reflectionIndex]}</label>
+          <label className="mt-8 text-xl font-medium leading-relaxed sm:text-2xl">{questions[reflectionIndex]}</label>
           <textarea value={reflections[reflectionIndex]} onChange={(event) => setReflections((current) => current.map((value, index) => index === reflectionIndex ? event.target.value : value))} placeholder="Type your answer here…" className="mt-5 min-h-[190px] w-full resize-none rounded-2xl border border-white/25 bg-white/12 p-5 text-base text-white outline-none placeholder:text-white/45 focus:border-[#66C7E8] focus:ring-4 focus:ring-[#51B5DF]/20" />
           <button onClick={() => reflectionIndex < 3 ? setReflectionIndex(reflectionIndex + 1) : setStage("review")} className="sticky bottom-4 mt-auto min-h-14 w-full rounded-2xl bg-[#6B98AB] text-lg font-bold shadow-xl hover:bg-[#49A9D2]">{reflectionIndex < 3 ? "Next question" : "Finish reflection"}</button>
         </main>

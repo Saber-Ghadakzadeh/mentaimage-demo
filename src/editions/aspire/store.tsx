@@ -58,7 +58,7 @@ function reducer(state: AspireState, action: Action): AspireState {
         id: existing?.id ?? uid(`${p.patientId}-${DEMO_TODAY}`), patientId: p.patientId, date: DEMO_TODAY, status: "completed",
         values: p.values, adherence: { ...existing?.adherence, ...p.adherence }, tolerability: p.tolerability ?? (p.concern ? "review" : "none"),
         concern: p.concern?.trim() || undefined,
-        // keep "reviewed" if the same concern text is re-saved (e.g. adding the weekly reflection later)
+        // keep "reviewed" if the same concern text is re-saved (e.g. adding the PulseKey check-in later)
         concernReviewed: p.concern?.trim() ? (existing?.concern === p.concern.trim() ? existing?.concernReviewed ?? false : false) : undefined,
         unexpectedChange: p.unexpectedChange?.trim() || undefined, reflection: p.reflection?.trim() || undefined,
         customAnswers: p.customAnswers, followUpAnswers: p.followUpAnswers, pulseKey: p.pulseKey ?? existing?.pulseKey, source: "demo-session",

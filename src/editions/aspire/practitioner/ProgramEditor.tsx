@@ -7,7 +7,7 @@ import type { Frequency, Patient, Program, ProgramQuestion } from "../types";
 import { Button, Card, formatDate } from "../ui";
 import { CustomQuestionForm, TYPE_LABEL } from "./CustomQuestionForm";
 import { PhonePreview } from "./PhonePreview";
-import { DraftWordingNote, inputClass, labelClass, SectionTitle, Segmented, Toggle } from "./shared";
+import { DraftWordingNote, inputClass, labelClass, SectionTitle, Segmented } from "./shared";
 
 const FREQS: Frequency[] = ["daily", "every_3_days", "weekly"];
 const CATEGORY_ORDER: ProgramQuestion["category"][] = ["Sleep", "Energy", "Digestion", "Mood & stress", "Adherence", "Tolerability", "Reflection", "Custom"];
@@ -68,7 +68,7 @@ export function ProgramEditor({ patient, program }: { patient: Patient; program:
             </div>
           </div>
           <div className="mt-4">
-            <Toggle checked={draft.pulseKeyWeekly} onChange={(v) => set({ pulseKeyWeekly: v })} label="Weekly PulseKey reflection (voice + drawing)" description="Once a week the patient can add a short voice note and a drawing. Shown to you as counts only." />
+            <p className="rounded-xl bg-[#E7F7F1] px-3 py-2.5 text-sm"><span className="font-semibold text-[#123F52]">Daily PulseKey check-in (voice + drawing) is always included.</span> <span className="text-xs text-[#5E767E]">Shown to you as counts only.</span></p>
           </div>
         </Card>
 

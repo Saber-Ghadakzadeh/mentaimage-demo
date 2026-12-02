@@ -59,7 +59,7 @@ export type Program = {
   templateId: string;
   name: string;
   frequency: Frequency;
-  pulseKeyWeekly: boolean; // weekly multimodal (voice/drawing) check-in enabled
+  pulseKeyWeekly: boolean; // legacy name: the multimodal (voice/drawing) check-in is daily and always on in this edition
   questions: ProgramQuestion[];
   followUps: FollowUpPrompt[];
   updatedAt: string;
@@ -94,7 +94,7 @@ export type CheckIn = {
   customAnswers?: Record<string, string | number | boolean>;
   followUpAnswers?: Record<string, string>;
   source: "seed" | "demo-session";
-  pulseKey?: { voice: number; drawing: number; stress: number }; // weekly multimodal summary (counts only)
+  pulseKey?: { voice: number; drawing: number; stress: number }; // daily multimodal summary (counts only)
 };
 
 export type Practitioner = {

@@ -1,4 +1,4 @@
-// Patient review header and PulseKey weekly reflection counts (no interpretation).
+// Patient review header and daily PulseKey check-in counts (no interpretation).
 import { AudioLines, PenLine } from "lucide-react";
 import { DEMO_TODAY, FREQUENCY_LABEL } from "../config";
 import { selectProgram, term, useAspire } from "../store";
@@ -42,12 +42,11 @@ export function PulseKeyCard({ patient, summary }: { patient: Patient; summary: 
   const drawing = weekly.reduce((s, c) => s + (c.pulseKey?.drawing ?? 0), 0);
   return (
     <Card>
-      <p className="font-display text-base font-semibold text-[#123F52]">PulseKey weekly reflection</p>
-      {!program?.pulseKeyWeekly && <p className="mt-1 text-xs text-[#7C8E93]">Turned off in this program.</p>}
-      {weekly.length === 0 ? <p className="mt-2 text-xs text-[#9AAAB0]">No weekly reflections in this period.</p> : (
+      <p className="font-display text-base font-semibold text-[#123F52]">Daily PulseKey check-in</p>
+      {weekly.length === 0 ? <p className="mt-2 text-xs text-[#9AAAB0]">No PulseKey check-ins in this period.</p> : (
         <>
           <div className="mt-3 grid grid-cols-3 gap-2 text-center">
-            <div className="rounded-xl bg-[#F5F8F6] p-2"><p className="font-display text-xl font-semibold text-[#123F52]">{weekly.length}</p><p className="text-[10px] text-[#7C8E93]">weeks completed</p></div>
+            <div className="rounded-xl bg-[#F5F8F6] p-2"><p className="font-display text-xl font-semibold text-[#123F52]">{weekly.length}</p><p className="text-[10px] text-[#7C8E93]">days completed</p></div>
             <div className="rounded-xl bg-[#F5F8F6] p-2"><AudioLines className="mx-auto size-4 text-[#17A7A3]" /><p className="font-semibold text-[#123F52]">{voice}</p><p className="text-[10px] text-[#7C8E93]">voice prompts</p></div>
             <div className="rounded-xl bg-[#F5F8F6] p-2"><PenLine className="mx-auto size-4 text-[#17A7A3]" /><p className="font-semibold text-[#123F52]">{drawing}</p><p className="text-[10px] text-[#7C8E93]">drawings</p></div>
           </div>

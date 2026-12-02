@@ -27,7 +27,7 @@ src/editions/aspire/
   feedback/FeedbackDialog.tsx        Share feedback (mailto + copy fallback)
 ```
 
-The weekly multimodal PulseKey check-in (`src/app/components/AuthenticPulseKeyFlow.tsx`) is reused as is. No new interpretation of voice or drawing is introduced.
+The multimodal PulseKey check-in (`src/app/components/AuthenticPulseKeyFlow.tsx`) is reused. In the Aspire edition it is daily and always included (not optional); a `timeframe="day"` option changes its wording from "this week" to "today". The original demo still uses the weekly wording. No new interpretation of voice or drawing is introduced.
 
 GitHub Pages: deep links and refresh work because `scripts/pages-fallback.mjs` copies `index.html` to `404.html`, and the Aspire views keep their state in the URL (for example `/aspire/practitioner?nd=ND-A&p=AH-01&tab=patients`).
 
@@ -51,7 +51,7 @@ The practitioner can open "View data behind this summary" to see every row used.
 |---|---|
 | Role switching (Patient / Practitioner / optional Manufacturer preview) | Functional (URL based) |
 | ND monitoring check-in built from the patient's program | Functional, saved locally, updates dashboard |
-| Weekly PulseKey voice + drawing reflection | Functional UI reused from existing demo; audio is not recorded or uploaded, no analysis |
+| Daily PulseKey voice + drawing check-in (always included) | Functional UI reused from existing demo; audio is not recorded or uploaded, no analysis |
 | Supplement adherence logging | Functional, feeds adherence % |
 | Refill request, approve/reject, picked up | Functional state transitions |
 | Inventory decrement on in-clinic approval, low-stock flags, replenishment order and receipt | Functional (simulated stock only) |

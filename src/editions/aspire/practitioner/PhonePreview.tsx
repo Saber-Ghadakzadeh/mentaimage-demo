@@ -18,9 +18,9 @@ export function PhonePreview({ questions, frequency, pulseKeyWeekly, patientFirs
           <div className="mt-3 space-y-2">
             {enabled.map((q) => <PreviewQuestion key={q.id} q={q} />)}
             {enabled.length === 0 && <p className="rounded-xl bg-white p-3 text-center text-[11px] text-[#9AAAB0]">No questions enabled.</p>}
-            {pulseKeyWeekly && (
+            {(
               <div className="rounded-xl border border-[#17A7A3]/30 bg-[#E7F7F1] p-2.5">
-                <p className="text-[11px] font-bold text-[#123F52]">Weekly PulseKey reflection</p>
+                <p className="text-[11px] font-bold text-[#123F52]">Daily PulseKey check-in</p>
                 <div className="mt-1.5 flex gap-1.5 text-[10px] font-semibold text-[#118985]">
                   <span className="flex items-center gap-1 rounded-lg bg-white px-2 py-1"><AudioLines className="size-3" /> Voice</span>
                   <span className="flex items-center gap-1 rounded-lg bg-white px-2 py-1"><PenLine className="size-3" /> Drawing</span>

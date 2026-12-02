@@ -6,7 +6,7 @@ import type {
   RefillRequest, ReplenishmentOrder,
 } from "./types";
 
-export const SEED_VERSION = 4;
+export const SEED_VERSION = 5;
 
 // ---------- utilities ----------
 export function addDays(iso: string, days: number): string {
@@ -257,7 +257,7 @@ function buildCheckIns(spec: PatientSpec, frequency: Frequency, carePlan: CarePl
       tolerability: concern ? concern.level : "none",
       concern: concern?.text, concernReviewed: concern?.reviewed ?? (concern ? false : undefined),
       unexpectedChange: unexpected?.text, reflection: reflection?.text, source: "seed",
-      pulseKey: daysAgo % 7 < step ? { voice: 3, drawing: 2, stress: values.stress ?? 5 } : undefined,
+      pulseKey: hash(id) % 7 !== 0 ? { voice: 3, drawing: 2, stress: values.stress ?? 5 } : undefined,
     });
   }
   return out;

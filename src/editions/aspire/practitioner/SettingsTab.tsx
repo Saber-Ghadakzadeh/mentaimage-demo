@@ -8,7 +8,7 @@ import { Card } from "../ui";
 import { ALL_PRACTITIONERS, DraftWordingNote, inputClass, labelClass, SectionTitle, Segmented } from "./shared";
 
 const FEATURE_INFO: Record<FeatureFlag, { label: string; off?: string }> = {
-  pulsekeyMultimodalCheckIn: { label: "Weekly PulseKey reflection (voice + drawing)" },
+  pulsekeyMultimodalCheckIn: { label: "Daily PulseKey check-in (voice + drawing)" },
   monitoringProgram: { label: "Configurable between-visit check-ins" },
   carePlan: { label: "Practitioner-documented care plan" },
   supplementAdherence: { label: "Supplement adherence logging" },
