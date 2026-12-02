@@ -124,7 +124,9 @@ function PatientViews({ patientId, view, setView, wide }: { patientId: string; v
   }
 
   return (
-    <div className="bg-[#F5F8F6]">
+    <div className="relative overflow-hidden bg-[#0E4562] text-white">
+      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_82%_7%,rgba(96,225,207,0.4),transparent_28%),radial-gradient(circle_at_10%_90%,rgba(16,98,124,0.6),transparent_34%),linear-gradient(145deg,#0A3B56_0%,#0F6071_55%,#28AAA4_100%)]" />
+      <div className="relative">
       {banner && (
         <div role="status" className="flex items-start gap-3 border-b border-[#1E8A5A]/20 bg-[#E5F5EC] px-5 py-3 text-sm font-semibold text-[#1E6F4A]">
           <CheckCircle2 className="mt-0.5 size-5 shrink-0" />
@@ -133,6 +135,7 @@ function PatientViews({ patientId, view, setView, wide }: { patientId: string; v
         </div>
       )}
       <PatientHome patientId={patientId} wide={wide} onCheckIn={() => setView("checkin")} onPulseKey={() => setView("pulsekey")} />
+      </div>
     </div>
   );
 }

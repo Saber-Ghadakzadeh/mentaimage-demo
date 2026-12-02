@@ -1,5 +1,5 @@
 // Shared helpers for the Aspire practitioner workspace.
-import type { PeriodKey } from "../summary";
+import type { PatientSummary, PeriodKey } from "../summary";
 import type { AspireState, Patient } from "../types";
 
 export type TabKey = "review" | "programs" | "inventory" | "settings";
@@ -66,3 +66,5 @@ export function Toggle({ checked, onChange, label, description }: { checked: boo
 export function DraftWordingNote({ className = "" }: { className?: string }) {
   return <p className={`text-[11px] font-semibold italic text-[#8A6A12] ${className}`}>Draft wording for practitioner review · editable</p>;
 }
+
+export type PatientRow = { patient: Patient; summary: PatientSummary; priority: number };

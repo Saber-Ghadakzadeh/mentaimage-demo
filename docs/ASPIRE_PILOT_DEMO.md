@@ -2,7 +2,7 @@
 
 Prototype for requirements review with Dr. Odessa Gill, ND, Melanie and colleagues at Aspire Health (Toronto). Prepared after the December 1, 2026 meeting. **Prototype, illustrative data only.** It is not a clinical application and is not an endorsement or adoption by Aspire Health.
 
-- Aspire demo: https://saber-ghadakzadeh.github.io/mentaimage-demo/aspire
+- Aspire demo: https://saber-ghadakzadeh.github.io/mentaimage-demo/aspire (manufacturer preview by direct link only: /aspire/manufacturer)
 - Original demo (unchanged): https://saber-ghadakzadeh.github.io/mentaimage-demo/
 
 ## 1. How it is built
@@ -13,7 +13,7 @@ The Aspire edition is a separate entry point (`/aspire/*`) inside the existing V
 src/core/editions.ts                 Shared edition config + feature flags (workplace, clinic, manufacturer module)
 src/editions/aspire/
   AspireApp.tsx                      Edition entry: provider, routes, top bar (role switch, reset, feedback)
-  AspireLanding.tsx                  Role selector, suggested tour, architecture card
+  AspireLanding.tsx                  Landing: short hero + Patient / Practitioner cards (same layout as the original demo)
   config.ts                          Edition config, measures, question library, templates, wording (all editable)
   types.ts                           Data model
   seed.ts                            Deterministic fictional data (3 practitioners, 15 patients, products, stock)
@@ -21,7 +21,7 @@ src/editions/aspire/
   store.tsx                          Reducer + localStorage persistence; all mutations by record id
   ui.tsx                             Shared UI primitives
   patient/                           Patient mobile experience (reuses AuthenticPulseKeyFlow for voice + drawing)
-  practitioner/                      Review dashboard, program builder, settings
+  practitioner/                      Dark dashboard matching the original demo: Today (summary first, details in drawers), programs, inventory, settings
   operations/ClinicOperations.tsx    Refill approvals, inventory, replenishment, clinic activity
   manufacturer/                      Simulated future analytics preview (synthetic, aggregate only)
   feedback/FeedbackDialog.tsx        Share feedback (mailto + copy fallback)

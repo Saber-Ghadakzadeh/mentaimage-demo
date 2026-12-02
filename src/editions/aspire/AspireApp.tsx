@@ -79,7 +79,7 @@ function AspireRoutes() {
       <Routes>
         <Route index element={<AspireLanding />} />
         <Route path="patient/*" element={<><AspireTopBar /><PatientApp /></>} />
-        <Route path="practitioner/*" element={<><AspireTopBar /><PractitionerApp /></>} />
+        <Route path="practitioner/*" element={<PractitionerApp />} />
         <Route path="manufacturer/*" element={<><AspireTopBar /><ManufacturerPreview /></>} />
         <Route path="*" element={<AspireLanding />} />
       </Routes>

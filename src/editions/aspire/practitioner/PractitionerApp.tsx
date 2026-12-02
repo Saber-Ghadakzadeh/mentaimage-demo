@@ -1,18 +1,21 @@
 // Practitioner workspace for the Aspire Health pilot demo (/aspire/practitioner/*).
 // All view state lives in the URL query (?nd=&p=&tab=&period=) so refresh and deep links work.
 import { useCallback, useEffect, useMemo } from "react";
-import { useSearchParams } from "react-router";
+import { useNavigate, useSearchParams } from "react-router";
 import { ClinicOperations } from "../operations/ClinicOperations";
 import { useAspire, term } from "../store";
 import { reviewPriority, summarizePatient, type PeriodKey } from "../summary";
-import { Stat } from "../ui";
-import { PatientsTab } from "./PatientsTab";
+import { formatDate } from "../ui";
+import { DEMO_TODAY } from "../config";
+import { GreetingHeader, KpiCard, LightPanel, MobileNav, Sidebar } from "./Shell";
+import { TodayView } from "./TodayView";
 import { ProgramsTab } from "./ProgramsTab";
 import { SettingsTab } from "./SettingsTab";
-import { ALL_PRACTITIONERS, isPeriod, isTab, patientsFor, TABS, type TabKey } from "./shared";
+import { ALL_PRACTITIONERS, isPeriod, isTab, patientsFor, type TabKey } from "./shared";
 
 export function PractitionerApp() {
   const { state } = useAspire();
+  const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
 
   const ndParam = params.get("nd");
@@ -59,55 +62,37 @@ export function PractitionerApp() {
   const refillsPending = state.refills.filter((r) => r.status === "pending" && visibleIds.has(r.patientId)).length;
   const patientsTerm = term(state, "patients", "Patients");
 
+  const firstName = practitioner ? practitioner.name.replace(/,.*$/, "").replace(/^Dr\. \S+ /, "Dr. ") : "";
+  const onTab = (t: TabKey) => update({ tab: t });
+  const onPractitioner = (id: string) => update({ nd: id, p: null });
+
   return (
-    <main className="mx-auto max-w-[1440px] px-3 pb-16 pt-5 sm:px-5">
-      {/* Practitioner selector + clinic strip */}
-      <div className="flex flex-col gap-4 xl:flex-row xl:items-end xl:justify-between">
-        <div className="min-w-0">
-          <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#17A7A3]">Practitioner workspace</p>
-          <div className="mt-1 flex flex-wrap items-center gap-3">
-            <label className="sr-only" htmlFor="nd-select">Practitioner</label>
-            <select id="nd-select" value={nd} onChange={(e) => update({ nd: e.target.value, p: null })}
-              className="font-display max-w-full rounded-xl border border-[#123F52]/15 bg-white py-1.5 pl-3 pr-8 text-xl font-semibold text-[#123F52] focus:border-[#17A7A3] focus:outline-none">
-              {state.practitioners.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
-              <option value={ALL_PRACTITIONERS}>All practitioners (clinic view)</option>
-            </select>
-          </div>
-          <p className="mt-1 text-xs text-[#5E767E]">
-            {practitioner
-              ? <>{practitioner.illustrativeRole} · not a confirmed participant · {practitioner.focus}</>
-              : <>Clinic view across {state.practitioners.length} illustrative practitioners (not confirmed participants)</>}
-          </p>
-        </div>
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 xl:w-[640px]">
-          <Stat label={`${patientsTerm} monitored`} value={rows.length} />
-          <Stat label="Check-in completion" value={scheduled ? `${Math.round((completed / scheduled) * 100)}%` : "–"} sub={`${completed}/${scheduled} · ${rows[0]?.summary.period.label.toLowerCase() ?? ""}`} />
-          <Stat label="Concerns to review" value={concerns} tone={concerns ? "bad" : undefined} />
-          <Stat label="Refill requests pending" value={refillsPending} />
-        </div>
+    <div className="min-h-screen bg-[#0B3D55] text-white">
+      <div className="pointer-events-none fixed inset-0 bg-[radial-gradient(circle_at_78%_12%,rgba(77,213,194,0.36),transparent_28%),radial-gradient(circle_at_8%_80%,rgba(29,128,142,0.35),transparent_34%),linear-gradient(145deg,#0B3D55_0%,#0E5369_54%,#169A94_100%)]" />
+      <div className="relative mx-auto grid min-h-screen max-w-[1600px] lg:grid-cols-[250px_1fr]">
+        <Sidebar state={state} nd={nd} tab={tab} onTab={onTab} onPractitioner={onPractitioner} />
+        <main className="min-w-0 px-4 py-5 sm:px-7 sm:py-7 xl:px-10">
+          <GreetingHeader
+            eyebrow={formatDate(DEMO_TODAY, { weekday: "long", month: "long", day: "numeric" })}
+            title={practitioner ? `Good morning, ${firstName}` : "Aspire Health clinic overview"}
+            onPatientView={() => navigate("/aspire/patient")} />
+          <MobileNav state={state} nd={nd} tab={tab} onTab={onTab} onPractitioner={onPractitioner} />
+          {tab === "review" && (
+            <>
+              <div className="mb-6 grid grid-cols-2 gap-3 md:grid-cols-4">
+                <KpiCard label={`${patientsTerm} monitored`} value={rows.length} sub="Fictional demo" />
+                <KpiCard label="Check-ins completed" value={scheduled ? `${Math.round((completed / scheduled) * 100)}%` : "-"} sub={`${completed} of ${scheduled} since last visits`} />
+                <KpiCard label="Concerns to review" value={concerns} sub="Patient-reported" alert={concerns > 0} />
+                <KpiCard label="Refill requests" value={refillsPending} sub="Awaiting a decision" />
+              </div>
+              <TodayView rows={rows} selectedId={selectedId} period={period} onSelect={(id) => update({ p: id })} onPeriod={(k) => update({ period: k })} />
+            </>
+          )}
+          {tab === "programs" && <LightPanel><ProgramsTab nd={nd} selectedId={selectedId} onSelect={(id) => update({ p: id })} /></LightPanel>}
+          {tab === "inventory" && <LightPanel><ClinicOperations practitionerId={nd} /></LightPanel>}
+          {tab === "settings" && <LightPanel><SettingsTab nd={nd} onPractitioner={onPractitioner} /></LightPanel>}
+        </main>
       </div>
-
-      {/* Tabs */}
-      <nav className="mt-5 flex gap-1 overflow-x-auto border-b border-[#123F52]/10" aria-label="Workspace sections">
-        {TABS.map((t) => (
-          <button key={t.key} onClick={() => update({ tab: t.key })}
-            className={`-mb-px shrink-0 border-b-2 px-3.5 py-2.5 text-sm font-bold transition ${tab === t.key ? "border-[#17A7A3] text-[#123F52]" : "border-transparent text-[#5E767E] hover:text-[#123F52]"}`}>
-            {t.key === "review" ? patientsTerm : t.label}
-          </button>
-        ))}
-      </nav>
-
-      <div className="mt-5">
-        {tab === "review" && (
-          <PatientsTab rows={rows} selectedId={selectedId} period={period}
-            onSelect={(id) => update({ p: id })} onPeriod={(k) => update({ period: k })} />
-        )}
-        {tab === "programs" && (
-          <ProgramsTab nd={nd} selectedId={selectedId} onSelect={(id) => update({ p: id })} />
-        )}
-        {tab === "inventory" && <ClinicOperations practitionerId={nd} />}
-        {tab === "settings" && <SettingsTab nd={nd} onPractitioner={(id) => update({ nd: id, p: null })} />}
-      </div>
-    </main>
+    </div>
   );
 }
