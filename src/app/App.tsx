@@ -44,6 +44,7 @@ import { ManufacturerDashboard } from "./components/ManufacturerDashboard";
 import { PatientCareCheckIn, PatientCareCheckInCard, PersonalizedCareWorkspace } from "./components/PatientMonitoring";
 import { NDMAPSProvider, useNDMAPS } from "./data/NDMAPSData";
 import officialLogo from "../imports/2.png";
+import AspireApp from "../editions/aspire/AspireApp";
 
 type AppView = "home" | "checkin" | "care-checkin" | "processing" | "patient-dashboard" | "breathing" | "care";
 
@@ -1050,6 +1051,8 @@ const router = createBrowserRouter([
   { path: "/client/*", Component: PatientExperience },
   { path: "/practitioner/*", Component: PractitionerExperience },
   { path: "/manufacturer/*", Component: ManufacturerExperience },
+  // Aspire Health pilot demo edition (separate entry point; does not change the routes above)
+  { path: "/aspire/*", Component: AspireApp },
   { path: "*", Component: LandingPage },
 ], { basename: import.meta.env.BASE_URL });
 
