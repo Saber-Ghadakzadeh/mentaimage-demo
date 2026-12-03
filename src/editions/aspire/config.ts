@@ -8,7 +8,7 @@ export const STORAGE_KEY = "pulsekey-aspire-demo-v1";
 export const FEEDBACK_EMAIL = "saber@mentaimage.com";
 /** Google Apps Script web app URL that emails feedback to FEEDBACK_EMAIL and logs it in a Sheet
  *  (see docs/ASPIRE_FEEDBACK_SETUP.md). Empty = fall back to opening an email. */
-export const FEEDBACK_ENDPOINT = "";
+export const FEEDBACK_ENDPOINT = "https://script.google.com/macros/s/AKfycbzDEbTEVU5GtRL3wzt-MkADq0mkwtG3mYY2dAxaaGTaYlecJ7TEWOOy-LgYX685wfKpMQ/exec";
 export const BASE_PATH = "/aspire";
 
 export const ASPIRE_EDITION = withOverrides(CLINIC_EDITION_BASE, {
