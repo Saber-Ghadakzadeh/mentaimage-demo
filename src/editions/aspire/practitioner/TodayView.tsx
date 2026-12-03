@@ -4,6 +4,8 @@
 import { useMemo, useState } from "react";
 import { BellPlus, ChevronDown, ChevronRight, ClipboardList, Database, HeartPulse, Sparkles, TriangleAlert, X } from "lucide-react";
 import { formatDate } from "../ui";
+import { DEMO_TODAY } from "../config";
+import { addDays } from "../seed";
 import { InfoButton } from "../../../app/components/InfoPopup";
 import { ASPIRE_INFO } from "../info";
 import { MEASURES } from "../config";
@@ -33,11 +35,14 @@ export function TodayView({ rows, selectedId, period, onSelect, onPeriod }: {
   if (!patient) return <p className="text-white/60">No patients for this practitioner.</p>;
   return (
     // DOM order chart -> summary -> list (phone); on desktop the summary sits in a right column.
+    <>
+    <Appointments rows={rows} selectedId={patient.id} onSelect={onSelect} />
     <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_400px] xl:items-start">
       <div className="min-w-0 xl:col-start-1 xl:row-start-1"><PatientChartCard key={patient.id} patient={patient} rows={rows} period={period} onSelect={onSelect} onPeriod={onPeriod} /></div>
       <div className="min-w-0 xl:col-start-2 xl:row-span-2 xl:row-start-1"><SummaryPanel key={`${patient.id}-${period}`} patient={patient} period={period} /></div>
       <div className="min-w-0 xl:col-start-1 xl:row-start-2"><PriorityList rows={rows} selectedId={patient.id} onSelect={onSelect} /></div>
     </div>
+    </>
   );
 }
 
@@ -70,6 +75,50 @@ function PatientChartCard({ patient, rows, period, onSelect, onPeriod }: { patie
   );
 }
 
+/** Today's and tomorrow's appointments, so the ND can review each patient before the visit. */
+function Appointments({ rows, selectedId, onSelect }: { rows: PatientRow[]; selectedId: string; onSelect: (id: string) => void }) {
+  const { state } = useAspire();
+  const tomorrow = addDays(DEMO_TODAY, 1);
+  const days = [
+    { label: "Today", date: DEMO_TODAY },
+    { label: "Tomorrow", date: tomorrow },
+  ].map((d) => ({ ...d, items: rows.filter((r) => r.patient.nextVisit === d.date).sort((a, b) => (a.patient.nextVisitTime ?? "").localeCompare(b.patient.nextVisitTime ?? "")) }));
+  const multiND = new Set(rows.map((r) => r.patient.practitionerId)).size > 1;
+  return (
+    <section className="mb-5 rounded-[30px] border border-white/15 bg-white/10 p-5 backdrop-blur-2xl sm:p-6">
+      <h2 className="font-display flex items-center gap-2 text-2xl font-semibold">Appointments <InfoButton info={ASPIRE_INFO.appointments} dark /></h2>
+      <div className="mt-4 grid gap-4 lg:grid-cols-2">
+        {days.map((d) => (
+          <div key={d.label} className="min-w-0">
+            <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#D9F06F]">{d.label} · {formatDate(d.date, { weekday: "short", month: "short", day: "numeric" })}</p>
+            {d.items.length === 0 ? <p className="mt-2 text-sm text-white/45">No appointments.</p> : (
+              <ul className="mt-2 space-y-2">
+                {d.items.map(({ patient, summary }) => {
+                  const chips = rowChips(summary, pulseKeyStatus(state, patient.id).overdue);
+                  const active = patient.id === selectedId;
+                  return (
+                    <li key={patient.id}>
+                      <button onClick={() => onSelect(patient.id)} className={`flex w-full min-w-0 items-center gap-3 rounded-2xl border px-3 py-2.5 text-left transition ${active ? "border-white/30 bg-white/15" : "border-white/10 hover:bg-white/8"}`}>
+                        <span className="w-12 shrink-0 font-display text-lg font-semibold">{patient.nextVisitTime ?? ""}</span>
+                        <span className="min-w-0 flex-1">
+                          <span className="block truncate font-semibold">{patient.name}</span>
+                          <span className="block truncate text-xs text-white/50">{patient.presentingConcern}{multiND ? ` · ${state.practitioners.find((p) => p.id === patient.practitionerId)?.name.replace(/,.*$/, "")}` : ""}</span>
+                        </span>
+                        <span className="hidden shrink-0 text-[11px] font-bold sm:block">{chips.length ? <span className="rounded-full bg-[#D9F06F]/15 px-2.5 py-1 text-[#E8F79D]">{chips.length} to review</span> : <span className="text-white/40">Nothing new</span>}</span>
+                        <ChevronRight className="size-4 shrink-0 text-white/40" />
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
 function rowChips(s: PatientSummary, pulseKeyOverdue: boolean): Array<{ text: string; tone: "bad" | "good" | "muted" }> {
   const chips: Array<{ text: string; tone: "bad" | "good" | "muted" }> = [];
   if (s.openConcerns.length) chips.push({ text: `${s.openConcerns.length} concern to review`, tone: "bad" });
@@ -83,7 +132,7 @@ function PriorityList({ rows, selectedId, onSelect }: { rows: PatientRow[]; sele
   const chipClass = { bad: "bg-[#FFB5A5]/20 text-[#FFD3C9]", good: "bg-[#D9F06F]/15 text-[#E8F79D]", muted: "bg-white/10 text-white/60" } as const;
   return (
     <section className="rounded-[30px] border border-white/15 bg-white/10 p-5 backdrop-blur-2xl sm:p-7">
-      <h2 className="font-display flex items-center gap-2 text-2xl font-semibold">Priority for today <InfoButton info={ASPIRE_INFO.priority} dark /></h2>
+      <h2 className="font-display flex items-center gap-2 text-2xl font-semibold">Requires attention or follow-up <InfoButton info={ASPIRE_INFO.priority} dark /></h2>
       <p className="mt-1 text-sm text-white/55">Patients with something new since their last visit appear first.</p>
       <div className="mt-5 divide-y divide-white/10">
         {rows.map(({ patient, summary }) => {

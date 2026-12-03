@@ -79,7 +79,7 @@ export function PatientHome({ patientId, wide, onCheckIn, onPulseKey }: { patien
       </button>
 
       <p className="rounded-2xl border border-white/12 bg-white/6 px-4 py-3 text-sm leading-relaxed text-white/75">
-        <span className="font-semibold text-white">Not required every day.</span> The more often you check in, especially in your first few weeks, the more your ND can see what's working.
+        <span className="font-semibold text-white">Check-ins not required every day.</span> The more often you check in, especially in your first few weeks, the more your ND can see what's working.
       </p>
 
       <p className="flex items-start gap-2 px-1 text-xs leading-relaxed text-white/55">

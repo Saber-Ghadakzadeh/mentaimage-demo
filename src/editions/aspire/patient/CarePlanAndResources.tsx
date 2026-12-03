@@ -16,7 +16,7 @@ export function CarePlanCard({ patientId }: { patientId: string }) {
       <Eyebrow>My care plan</Eyebrow>
       <h2 className="font-display mt-1 text-xl font-semibold text-[#123F52]">Your plan reminder</h2>
       <p className="mt-1 rounded-xl bg-[#FFF8E3] px-3 py-2 text-sm font-semibold text-[#7A5D0E]">
-        Plan set by your practitioner. Contact the clinic before changing anything.
+        Your care plan is set by your practitioner. Flag or contact the clinic if you need to make any adjustments or changes.
       </p>
       {items.length === 0 ? <div className="mt-4"><EmptyState>No plan items yet.</EmptyState></div> : (
         <div className="mt-4 space-y-4">

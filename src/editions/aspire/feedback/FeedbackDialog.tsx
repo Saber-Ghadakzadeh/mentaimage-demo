@@ -1,10 +1,11 @@
-// Review feedback for the Aspire pilot demo. No backend: submit opens a prefilled email,
-// with a copy-to-clipboard fallback. A draft is kept in this browser's localStorage only.
+// Review feedback for the Aspire pilot demo. If FEEDBACK_ENDPOINT is set, submit sends the feedback to a
+// Google Apps Script web app that emails it to FEEDBACK_EMAIL and logs it in a Sheet. Otherwise (or if sending
+// fails) it opens a prefilled email, with a copy-to-clipboard fallback. A draft is kept in this browser only.
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { useLocation } from "react-router";
-import { Check, Copy, Mail, MessageSquareText, X } from "lucide-react";
-import { FEEDBACK_EMAIL } from "../config";
+import { Check, Copy, Loader2, Mail, MessageSquareText, Send, X } from "lucide-react";
+import { FEEDBACK_EMAIL, FEEDBACK_ENDPOINT } from "../config";
 
 const DRAFT_KEY = "pulsekey-aspire-feedback-draft-v1";
 const SUBJECT = "Aspire pilot demo feedback";
@@ -91,6 +92,8 @@ function FeedbackModal({ onClose, context }: { onClose: () => void; context?: st
   const [draft, setDraft] = useState<Draft>(loadDraft);
   const [copied, setCopied] = useState(false);
   const [sent, setSent] = useState(false);
+  const [status, setStatus] = useState<"idle" | "sending" | "sent" | "failed">("idle");
+  const [honeypot, setHoneypot] = useState("");
 
   useEffect(() => {
     try { window.localStorage.setItem(DRAFT_KEY, JSON.stringify(draft)); } catch { /* ignore */ }
@@ -110,11 +113,30 @@ function FeedbackModal({ onClose, context }: { onClose: () => void; context?: st
 
   const text = buildFeedbackText(draft, location.pathname, context);
 
-  const submit = (e: React.FormEvent) => {
-    e.preventDefault();
+  const openEmail = () => {
     const href = `mailto:${FEEDBACK_EMAIL}?subject=${encodeURIComponent(SUBJECT)}&body=${encodeURIComponent(fitForMailto(text))}`;
     window.location.href = href;
     setSent(true);
+  };
+
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!FEEDBACK_ENDPOINT) { openEmail(); return; }
+    setStatus("sending");
+    try {
+      // text/plain keeps this a "simple" request (no CORS preflight), which Apps Script web apps accept
+      const res = await fetch(FEEDBACK_ENDPOINT, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ text, name: draft.name, role: draft.role, interest: draft.interest, page: location.pathname, website: honeypot }),
+      });
+      const result = (await res.json()) as { ok?: boolean };
+      if (!result.ok) throw new Error("not ok");
+      setStatus("sent");
+      setDraft(EMPTY);
+    } catch {
+      setStatus("failed");
+    }
   };
 
   const copy = async () => {
@@ -188,6 +210,9 @@ function FeedbackModal({ onClose, context }: { onClose: () => void; context?: st
               <textarea rows={3} className={field} value={draft.other} onChange={(e) => set("other", e.target.value)} />
             </Question>
             <p className="text-[11px] text-[#7C8E93]">Page context included: <span className="font-mono">{location.pathname}</span>. Your draft is saved in this browser only.</p>
+            <input type="text" tabIndex={-1} autoComplete="off" aria-hidden="true" value={honeypot} onChange={(e) => setHoneypot(e.target.value)} className="hidden" name="website" />
+            {status === "sent" && <p role="status" className="rounded-xl bg-[#E7F7F1] px-3 py-2 text-sm font-semibold text-[#1E6F4A]">Thank you. Your feedback was sent to the mentAImage team.</p>}
+            {status === "failed" && <p role="alert" className="rounded-xl bg-[#FBE9E6] px-3 py-2 text-xs font-semibold text-[#A03E31]">Sorry, it could not be sent automatically. Please use "Send by email instead" or "Copy feedback text".</p>}
             {sent && <p className="rounded-xl bg-[#E7F7F1] px-3 py-2 text-xs font-semibold text-[#1E6F4A]">Your email app should have opened. If it did not, use "Copy feedback text" and paste it into an email to {FEEDBACK_EMAIL}.</p>}
           </div>
           <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#123F52]/10 bg-white px-5 py-3">
@@ -196,8 +221,15 @@ function FeedbackModal({ onClose, context }: { onClose: () => void; context?: st
               <button type="button" onClick={copy} className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-[#123F52]/15 bg-white px-4 text-sm font-bold text-[#123F52] hover:border-[#17A7A3]/50">
                 {copied ? <Check className="size-4 text-[#17A7A3]" /> : <Copy className="size-4" />} {copied ? "Copied" : "Copy feedback text"}
               </button>
-              <button type="submit" className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-[#17A7A3] px-4 text-sm font-bold text-white hover:bg-[#118985]">
-                <Mail className="size-4" /> Open email to send
+              {FEEDBACK_ENDPOINT && (
+                <button type="button" onClick={openEmail} className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-[#123F52]/15 bg-white px-4 text-sm font-bold text-[#123F52] hover:border-[#17A7A3]/50">
+                  <Mail className="size-4" /> Send by email instead
+                </button>
+              )}
+              <button type="submit" disabled={status === "sending"} className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-[#17A7A3] px-4 text-sm font-bold text-white hover:bg-[#118985] disabled:opacity-60">
+                {FEEDBACK_ENDPOINT
+                  ? <>{status === "sending" ? <Loader2 className="size-4 animate-spin" /> : <Send className="size-4" />} {status === "sending" ? "Sending..." : "Send feedback"}</>
+                  : <><Mail className="size-4" /> Open email to send</>}
               </button>
             </div>
           </div>

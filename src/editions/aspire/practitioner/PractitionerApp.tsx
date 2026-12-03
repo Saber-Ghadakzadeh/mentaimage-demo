@@ -74,7 +74,7 @@ export function PractitionerApp() {
         <Sidebar state={state} nd={nd} tab={tab} onTab={onTab} onPractitioner={onPractitioner} />
         <main className="min-w-0 px-4 py-5 sm:px-7 sm:py-7 xl:px-10">
           <GreetingHeader
-            eyebrow={formatDate(DEMO_TODAY, { weekday: "long", month: "long", day: "numeric" })}
+            eyebrow={`${formatDate(DEMO_TODAY, { weekday: "long", month: "long", day: "numeric" })} · Aspire Health, Toronto`}
             title={practitioner ? `Good morning, ${firstName}` : "Aspire Health clinic overview"}
             onPatientView={() => navigate("/aspire/patient")} />
           <MobileNav state={state} nd={nd} tab={tab} onTab={onTab} onPractitioner={onPractitioner} />

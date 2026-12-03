@@ -37,6 +37,8 @@ export function Sidebar({ state, nd, tab, onTab, onPractitioner }: { state: Aspi
       <button onClick={() => navigate("/aspire")} title="Demo home" className="mb-8 block w-full rounded-xl bg-white p-3 text-left transition hover:ring-2 hover:ring-[#17A7A3]">
         <ImageWithFallback src={officialLogo} alt="mentAImage" className="h-8 w-auto object-contain" />
         <p className="mt-2 border-t border-[#123F52]/10 pt-2 text-[10px] font-bold uppercase tracking-[0.2em] text-[#426874]">PulseKey™ for Practitioners</p>
+        <p className="mt-1 text-xs font-bold text-[#123F52]">Aspire Health</p>
+        <p className="text-[10px] text-[#6A8087]">Proposed pilot demo</p>
       </button>
       <nav className="space-y-2" aria-label="Practitioner navigation">
         {NAV.map((item) => (

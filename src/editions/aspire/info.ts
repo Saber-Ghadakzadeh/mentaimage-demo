@@ -9,6 +9,12 @@ export const ASPIRE_INFO = {
     interpret: "Little change: under 0.75 points. Modest improvement or decline: 0.75 to 2.5 points. Improved or declined markedly: 2.5 points or more. For stress, lower is better. Not enough data means fewer than 2 check-ins to compare.",
     action: "Use it to decide what to ask about at the visit. Open \"All trends, data & score checks\" to see the exact check-ins behind each line.",
   },
+  appointments: {
+    title: "Appointments",
+    what: "Patients booked today and tomorrow, so you can review their check-ins before the visit. Select a patient to open their summary.",
+    interpret: "\"To review\" counts concerns, changes outside the presenting concern, or a PulseKey check-in that is due. In the pilot, appointments would be entered by the clinic or synced from the booking system.",
+    action: "Before each visit, open the patient and read \"What changed\". It should take under 2 minutes.",
+  },
   crossSymptom: {
     title: "Change outside the presenting concern",
     what: "Shown when another area improved while the presenting concern stayed about the same or got worse, or when another area improved markedly.",
@@ -34,8 +40,8 @@ export const ASPIRE_INFO = {
     action: "No action needed in most cases. If it stays overdue, mention it at the next visit.",
   },
   priority: {
-    title: "Priority for today",
-    what: "Your patients, ordered so the ones with something new appear first.",
+    title: "Requires attention or follow-up",
+    what: "Your patients, ordered so the ones with something new appear first. In the pilot, clinic staff with access could also use this list to triage.",
     interpret: "Order: patient-reported concerns first, then areas that declined, then changes outside the presenting concern, then patients with few recent check-ins. \"Nothing new\" means no flags since the last visit.",
     action: "Start at the top. Select a patient to see their chart and what changed.",
   },

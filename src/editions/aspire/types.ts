@@ -123,6 +123,7 @@ export type Patient = {
   lastVisit: string;
   previousVisit?: string;
   nextVisit: string;
+  nextVisitTime?: string; // illustrative appointment time, e.g. "10:00"
   techComfort: "high" | "medium" | "low";
   engagement: "high" | "moderate" | "low";
   storyNote: string; // what the demo is meant to illustrate for this patient

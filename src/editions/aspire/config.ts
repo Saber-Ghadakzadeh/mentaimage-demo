@@ -6,6 +6,9 @@ import type { CarePlanCategory, Frequency, Measure, MeasureId, ProgramQuestion }
 export const DEMO_TODAY = "2026-12-01"; // fixed so the illustrative data is stable for every reviewer
 export const STORAGE_KEY = "pulsekey-aspire-demo-v1";
 export const FEEDBACK_EMAIL = "saber@mentaimage.com";
+/** Google Apps Script web app URL that emails feedback to FEEDBACK_EMAIL and logs it in a Sheet
+ *  (see docs/ASPIRE_FEEDBACK_SETUP.md). Empty = fall back to opening an email. */
+export const FEEDBACK_ENDPOINT = "";
 export const BASE_PATH = "/aspire";
 
 export const ASPIRE_EDITION = withOverrides(CLINIC_EDITION_BASE, {
@@ -70,10 +73,10 @@ export const QUESTION_LIBRARY: ProgramQuestion[] = [
 export type ProgramTemplate = { id: string; name: string; description: string; questionIds: string[]; frequency: Frequency };
 
 export const PROGRAM_TEMPLATES: ProgramTemplate[] = [
-  { id: "tpl-digestive", name: "Digestive health follow-up", description: "Digestion, bowel regularity and energy, with adherence and tolerability.", questionIds: ["q-digestion", "q-bowelRegularity", "q-energy", "q-sleepQuality", "q-mood", "q-adherence", "q-tolerability", "q-unexpected", "q-reflection"], frequency: "every_3_days" },
-  { id: "tpl-sleep-energy", name: "Sleep & energy", description: "Sleep quality and duration, daytime energy and mood.", questionIds: ["q-sleepQuality", "q-sleepHours", "q-energy", "q-mood", "q-digestion", "q-adherence", "q-timing", "q-tolerability", "q-unexpected", "q-reflection"], frequency: "daily" },
-  { id: "tpl-stress-mood", name: "Stress & mood", description: "Stress, mood and sleep, with optional reflection.", questionIds: ["q-stress", "q-mood", "q-sleepQuality", "q-energy", "q-digestion", "q-adherence", "q-tolerability", "q-unexpected", "q-reflection"], frequency: "weekly" },
-  { id: "tpl-general", name: "General between-visit baseline", description: "A light weekly snapshot across all core areas.", questionIds: ["q-sleepQuality", "q-energy", "q-digestion", "q-bowelRegularity", "q-mood", "q-stress", "q-adherence", "q-tolerability", "q-unexpected"], frequency: "weekly" },
+  { id: "tpl-digestive", name: "Digestive health check-in", description: "Digestion, bowel regularity and energy, with adherence and tolerability.", questionIds: ["q-digestion", "q-bowelRegularity", "q-energy", "q-sleepQuality", "q-mood", "q-adherence", "q-tolerability", "q-unexpected", "q-reflection"], frequency: "every_3_days" },
+  { id: "tpl-sleep-energy", name: "Sleep & energy check-in", description: "Sleep quality and duration, daytime energy and mood.", questionIds: ["q-sleepQuality", "q-sleepHours", "q-energy", "q-mood", "q-digestion", "q-adherence", "q-timing", "q-tolerability", "q-unexpected", "q-reflection"], frequency: "daily" },
+  { id: "tpl-stress-mood", name: "Stress & mood check-in", description: "Stress, mood and sleep, with optional reflection.", questionIds: ["q-stress", "q-mood", "q-sleepQuality", "q-energy", "q-digestion", "q-adherence", "q-tolerability", "q-unexpected", "q-reflection"], frequency: "weekly" },
+  { id: "tpl-general", name: "General wellness check-in", description: "A light weekly snapshot across all core areas.", questionIds: ["q-sleepQuality", "q-energy", "q-digestion", "q-bowelRegularity", "q-mood", "q-stress", "q-adherence", "q-tolerability", "q-unexpected"], frequency: "weekly" },
 ];
 
 /** PulseKey (voice + drawing) must be completed at least once in this many days. */

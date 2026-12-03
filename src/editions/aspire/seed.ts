@@ -6,7 +6,7 @@ import type {
   RefillRequest, ReplenishmentOrder, WellnessUse,
 } from "./types";
 
-export const SEED_VERSION = 7;
+export const SEED_VERSION = 8;
 
 // ---------- utilities ----------
 export function addDays(iso: string, days: number): string {
@@ -294,6 +294,12 @@ function buildWellnessUse(patients: Patient[]): WellnessUse[] {
   return out;
 }
 
+// Illustrative appointments today (0) and tomorrow (1), so the ND can review before each visit
+const APPOINTMENTS: Record<string, [number, string]> = {
+  "AH-01": [0, "10:00"], "AH-05": [0, "14:30"], "AH-04": [1, "09:30"], "AH-03": [1, "11:00"],
+  "AH-11": [0, "13:00"], "AH-07": [1, "10:30"], "AH-12": [0, "16:00"], "AH-13": [1, "15:00"],
+};
+
 export function createSeedState(): AspireState {
   const patients: Patient[] = [];
   const programs: Program[] = [];
@@ -301,6 +307,8 @@ export function createSeedState(): AspireState {
   const checkIns: CheckIn[] = [];
   SPECS.forEach((spec) => {
     const { templateId, frequency: freqOverride, traj: _t, adherenceRate: _a, supplements, other, concerns: _c, unexpected: _u, reflections: _r, ...patient } = spec;
+    const appt = APPOINTMENTS[spec.id];
+    if (appt) { patient.nextVisit = addDays(DEMO_TODAY, appt[0]); patient.nextVisitTime = appt[1]; }
     patients.push(patient);
     const practitioner = PRACTITIONERS.find((p) => p.id === spec.practitionerId)!;
     const template = PROGRAM_TEMPLATES.find((tpl) => tpl.id === templateId)!;
