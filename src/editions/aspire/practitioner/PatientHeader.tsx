@@ -1,4 +1,4 @@
-// Patient review header and daily PulseKey check-in counts (no interpretation).
+// Patient review header and daily PulseKey check-in counts (counts only in this demo).
 import { useState } from "react";
 import { AudioLines, PenLine, Trash2 } from "lucide-react";
 import { DEMO_TODAY, FREQUENCY_LABEL, VALIDATION_INSTRUMENTS, type ValidationInstrumentId } from "../config";
@@ -46,7 +46,7 @@ export function PulseKeyCard({ patient, summary }: { patient: Patient; summary: 
   const drawing = weekly.reduce((s, c) => s + (c.pulseKey?.drawing ?? 0), 0);
   return (
     <Card>
-      <p className="font-display text-base font-semibold text-[#123F52]">Daily PulseKey check-in</p>
+      <p className="font-display flex items-center gap-2 text-base font-semibold text-[#123F52]">Daily PulseKey check-in <InfoButton info={ASPIRE_INFO.pulseKeyCheckIn} /></p>
       {weekly.length === 0 ? <p className="mt-2 text-xs text-[#9AAAB0]">No PulseKey check-ins in this period.</p> : (
         <>
           <div className="mt-3 grid grid-cols-3 gap-2 text-center">
@@ -58,7 +58,7 @@ export function PulseKeyCard({ patient, summary }: { patient: Patient; summary: 
         </>
       )}
       <WeeklyMinimum patientId={patient.id} />
-      <p className="mt-2 text-[10px] text-[#9AAAB0]">Counts only. Recordings and drawings are not interpreted in this demo.</p>
+      <p className="mt-2 text-[10px] text-[#9AAAB0]">Counts only in this demo. In PulseKey, patients draw freely with Monai, mentAImage's AI wellness companion, which offers an AI reflection on the drawing. You see it as context. It is not a diagnosis, and all clinical decisions are yours.</p>
       <ValidationScores patient={patient} />
     </Card>
   );

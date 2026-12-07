@@ -133,6 +133,11 @@ export function CheckInFlow({ patientId, onExit }: { patientId: string; onExit: 
         </section>
       ) : (
         <section className="flex-1 px-5 py-6">
+          {pos === 0 && !returnToReview && (
+            <p className="mb-5 rounded-2xl bg-[#E7F7F1] px-4 py-3 text-sm leading-relaxed text-[#2F4F58]">
+              This short check-in helps you and your ND understand your stress levels and how you are doing between visits.
+            </p>
+          )}
           <Eyebrow>{step.kind === "followup" ? "Question from your practitioner" : program.name}</Eyebrow>
           <h1 className="font-display mt-2 text-[1.7rem] font-semibold leading-snug text-[#123F52]">{step.text}</h1>
           {!required && <p className="mt-1 text-sm font-semibold text-[#7C8E93]">Optional</p>}

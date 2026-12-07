@@ -22,6 +22,13 @@ export function CarePlanPanel({ patientId, onOpenWellness }: { patientId: string
     <Card>
       <SectionTitle aside={!adding && <Button variant="secondary" className="!min-h-8 !px-3 !text-xs" onClick={() => { setAdding(true); setEditingId(null); }}><Plus className="size-3.5" /> Add item</Button>}>{title}</SectionTitle>
       <p className="-mt-2 mb-3 text-[11px] text-[#7C8E93]">Documented by the practitioner. PulseKey does not recommend treatments.</p>
+      <div className="mb-3 flex flex-col gap-2 rounded-xl bg-[#F5F8F6] px-3 py-2.5 sm:flex-row sm:items-center sm:justify-between">
+        <p className="text-xs text-[#5E767E]">Items you enter here drive the patient's adherence questions in check-ins and the refill timing. Copying from Jane or Fullscript is fine.</p>
+        <button type="button" disabled aria-disabled="true" title="Not available in this demo"
+          className="shrink-0 cursor-not-allowed rounded-lg border border-dashed border-[#123F52]/25 px-3 py-1.5 text-[11px] font-bold text-[#7C8E93]">
+          Import from Fullscript (coming soon)
+        </button>
+      </div>
       {adding && (
         <ItemForm onOpenWellness={onOpenWellness} initial={empty()} submitLabel="Add to plan" onCancel={() => setAdding(false)}
           onSubmit={(item) => { dispatch({ type: "addCarePlanItem", patientId, item }); setAdding(false); }} />

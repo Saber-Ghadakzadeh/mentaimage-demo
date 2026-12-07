@@ -39,6 +39,12 @@ export const ASPIRE_INFO = {
     interpret: "\"Due now\" means 7 days have passed. The patient is asked to complete PulseKey first at their next check-in.",
     action: "No action needed in most cases. If it stays overdue, mention it at the next visit.",
   },
+  pulseKeyCheckIn: {
+    title: "Voice and drawing check-in",
+    what: "The patient answers short voice prompts and draws freely with Monai, mentAImage's AI wellness companion. Monai offers the patient a short AI reflection on the drawing. Drawing gives patients another way to express stress that can be hard to put into words.",
+    interpret: "You see the drawing and Monai's reflection as context, next to what the patient reported. The reflection is a wellness prompt, not a diagnosis or clinical assessment. This demo shows counts only.",
+    action: "Use it to start a conversation at the visit, for example by asking what the drawing means to the patient. All clinical decisions stay with you.",
+  },
   priority: {
     title: "Requires attention or follow-up",
     what: "Your patients, ordered so the ones with something new appear first. In the pilot, clinic staff with access could also use this list to triage.",
