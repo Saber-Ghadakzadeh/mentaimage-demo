@@ -87,6 +87,8 @@ export function PatientHome({ patientId, wide, onCheckIn, onPulseKey }: { patien
         <CalendarDays className="mt-0.5 size-4 shrink-0" />
         Check-ins are shared with your clinic but not monitored in real time. For urgent concerns, call the clinic or 911.
       </p>
+      <LifestyleLibraryCard patientId={patientId} wide={wide} />
+      <WellnessToolsCard patientId={patientId} wide={wide} />
       <SupplementsCard patientId={patientId} />
     </>
   );
@@ -95,8 +97,6 @@ export function PatientHome({ patientId, wide, onCheckIn, onPulseKey }: { patien
     <>
       <CarePlanCard patientId={patientId} />
       <TrendsCard patientId={patientId} wide={wide} />
-      <LifestyleLibraryCard patientId={patientId} wide={wide} />
-      <WellnessToolsCard patientId={patientId} wide={wide} />
     </>
   );
 
