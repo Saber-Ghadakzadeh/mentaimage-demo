@@ -4,7 +4,7 @@ import { createContext, useContext, useEffect, useMemo, useReducer } from "react
 import { DEMO_TODAY, MEASURES, STORAGE_KEY } from "./config";
 import { createSeedState, SEED_VERSION } from "./seed";
 import type {
-  ActivityEvent, AspireState, CarePlanItem, ValidationScore, CheckIn, FollowUpPrompt, MeasureId, Practitioner, Program, RefillRequest,
+  ActivityEvent, AspireState, CarePlanItem, LifestyleLogEntry, ValidationScore, CheckIn, FollowUpPrompt, MeasureId, Practitioner, Program, RefillRequest,
 } from "./types";
 
 export type CheckInSubmission = {
@@ -43,7 +43,8 @@ export type Action =
   | { type: "recordValidation"; patientId: string; instrument: ValidationScore["instrument"]; score: number; date: string; recordedBy: string }
   | { type: "removeValidation"; id: string }
   | { type: "setWellnessRecs"; patientId: string; toolIds: string[] }
-  | { type: "logWellnessUse"; patientId: string; toolId: string; minutes: number; endedEarly?: boolean };
+  | { type: "logWellnessUse"; patientId: string; toolId: string; minutes: number; endedEarly?: boolean }
+  | { type: "logLifestyle"; entry: Omit<LifestyleLogEntry, "id" | "date" | "timestamp"> };
 
 let counter = 0;
 const uid = (prefix: string) => `${prefix}-${Date.now().toString(36)}-${(counter++).toString(36)}`;
@@ -186,6 +187,8 @@ function reducer(state: AspireState, action: Action): AspireState {
       return { ...state, wellnessRecs: { ...state.wellnessRecs, [action.patientId]: Array.from(new Set(action.toolIds)) } };
     case "logWellnessUse":
       return { ...state, wellnessUse: [...state.wellnessUse, { id: uid("WU"), patientId: action.patientId, toolId: action.toolId, date: DEMO_TODAY, minutes: action.minutes, endedEarly: !!action.endedEarly }] };
+    case "logLifestyle":
+      return { ...state, lifestyleLog: [...(state.lifestyleLog ?? []), { ...action.entry, id: uid("LL"), date: DEMO_TODAY, timestamp: new Date().toISOString() }] };
   }
 }
 

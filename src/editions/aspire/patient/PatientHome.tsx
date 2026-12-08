@@ -9,6 +9,7 @@ import { SupplementsCard } from "./Supplements";
 import { TrendsCard } from "./Trends";
 import { CarePlanCard } from "./CarePlanAndResources";
 import { WellnessToolsCard } from "./WellnessToolsCard";
+import { LifestyleLibraryCard } from "../lifestyle/LibraryCard";
 
 export function PatientHome({ patientId, wide, onCheckIn, onPulseKey }: { patientId: string; wide: boolean; onCheckIn: () => void; onPulseKey: () => void }) {
   const { state } = useAspire();
@@ -94,6 +95,7 @@ export function PatientHome({ patientId, wide, onCheckIn, onPulseKey }: { patien
     <>
       <CarePlanCard patientId={patientId} />
       <TrendsCard patientId={patientId} wide={wide} />
+      <LifestyleLibraryCard patientId={patientId} wide={wide} />
       <WellnessToolsCard patientId={patientId} wide={wide} />
     </>
   );

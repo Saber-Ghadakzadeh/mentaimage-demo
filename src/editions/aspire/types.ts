@@ -76,6 +76,7 @@ export type CarePlanItem = {
   schedule?: string; // e.g. "1 capsule with breakfast"
   trackAdherence: boolean;
   channel?: "in_clinic" | "external"; // how a product is supplied (supplement items)
+  lifestyleToolId?: string; // set when added from the lifestyle library
   startDate: string;
 };
 
@@ -195,6 +196,20 @@ export type WellnessUse = {
   endedEarly: boolean;
 };
 
+/** One logged use of a lifestyle library tool. Feelings are 1 to 5, self-reported before and after. */
+export type LifestyleLogEntry = {
+  id: string;
+  patientId: string;
+  toolId: string;
+  date: string; // yyyy-mm-dd
+  timestamp: string; // ISO
+  minutes: number;
+  count?: number; // counter tools: total for that day
+  before?: number;
+  after?: number;
+  notes?: string[]; // journal entries (demo state only)
+};
+
 export type MeasureWordingOverrides = Partial<Record<MeasureId, { label?: string; question?: string }>>;
 
 export type AspireState = {
@@ -212,6 +227,7 @@ export type AspireState = {
   validations: ValidationScore[]; // in-visit questionnaire scores for PulseKey validation
   wellnessRecs: Record<string, string[]>; // patientId -> wellness tool ids recommended by the ND
   wellnessUse: WellnessUse[]; // every use is logged, recommended or not
+  lifestyleLog: LifestyleLogEntry[]; // lifestyle library uses
   wording: MeasureWordingOverrides;
   terminology: Record<string, string>; // editable label overrides
 };

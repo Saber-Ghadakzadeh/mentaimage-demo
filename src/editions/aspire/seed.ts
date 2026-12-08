@@ -1,12 +1,13 @@
 // Deterministic, fictional seed data for the Aspire Health pilot demo.
 // Every reload of a fresh browser produces exactly the same records.
+import { seedLifestyleLog, seedLifestylePlan } from "./lifestyle/seedLifestyle";
 import { DEMO_TODAY, FREQUENCY_DAYS, PROGRAM_TEMPLATES, QUESTION_LIBRARY, WELLNESS_TOOLS } from "./config";
 import type {
   ActivityEvent, AspireState, CarePlanItem, CheckIn, Frequency, MeasureId, Patient, Practitioner, Product, Program,
   RefillRequest, ReplenishmentOrder, WellnessUse,
 } from "./types";
 
-export const SEED_VERSION = 8;
+export const SEED_VERSION = 9;
 
 // ---------- utilities ----------
 export function addDays(iso: string, days: number): string {
@@ -317,7 +318,7 @@ export function createSeedState(): AspireState {
       ...supplements.map((s, i) => ({ id: `${spec.id}-cp-s${i}`, category: "supplement" as const, title: s.title, detail: `Practitioner-recommended. ${s.channel === "external" ? "Ordered through external dispensary." : "Dispensed in clinic."}`, productId: s.productId, schedule: s.schedule, channel: s.channel ?? "in_clinic", trackAdherence: true, startDate: spec.enrolledDate })),
       ...other.map((o, i) => ({ ...o, id: `${spec.id}-cp-o${i}`, trackAdherence: false, startDate: spec.enrolledDate })),
     ];
-    carePlans[spec.id] = plan;
+    carePlans[spec.id] = [...plan, ...seedLifestylePlan(spec.id, spec.primaryMeasure, spec.enrolledDate)];
     programs.push({
       id: `PG-${spec.id}`, patientId: spec.id, templateId, name: template.name, frequency, pulseKeyWeekly: true,
       questions: QUESTION_LIBRARY.map((q) => ({ ...q, enabled: template.questionIds.includes(q.id) })),
@@ -376,6 +377,7 @@ export function createSeedState(): AspireState {
     ],
     wellnessRecs: WELLNESS_RECS,
     wellnessUse: buildWellnessUse(patients),
+    lifestyleLog: seedLifestyleLog(patients, carePlans),
     wording: {},
     terminology: {},
   };

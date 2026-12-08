@@ -2,7 +2,7 @@
 // Left: selected patient's combined trend + priority list. Right: since-last-visit summary.
 // Follow-ups, care plan and the full data live in a side drawer.
 import { useMemo, useState } from "react";
-import { BellPlus, ChevronDown, ChevronRight, ClipboardList, Database, HeartPulse, Sparkles, TriangleAlert, X } from "lucide-react";
+import { BellPlus, ChevronDown, Leaf, ChevronRight, ClipboardList, Database, HeartPulse, Sparkles, TriangleAlert, X } from "lucide-react";
 import { formatDate } from "../ui";
 import { DEMO_TODAY } from "../config";
 import { addDays } from "../seed";
@@ -21,11 +21,13 @@ import { ProgressChart } from "./ProgressChart";
 import { PERIOD_KEYS } from "./shared";
 import { TrendCharts } from "./TrendCharts";
 import { WellnessPanel } from "./WellnessPanel";
+import { LifestylePanel } from "./LifestylePanel";
+import { whatsHelping } from "../lifestyle/stats";
 
 const TONE_DOT = { good: "bg-[#2FA36B]", neutral: "bg-[#D2A21C]", bad: "bg-[#C95B4B]", muted: "bg-[#A8B5B8]" } as const;
 const TONE_TEXT = { good: "text-[#1E6F4A]", neutral: "text-[#7A5D0E]", bad: "text-[#A03E31]", muted: "text-[#66787D]" } as const;
 
-type DrawerKind = "followups" | "careplan" | "wellness" | "data" | null;
+type DrawerKind = "followups" | "careplan" | "wellness" | "lifestyle" | "data" | null;
 
 export function TodayView({ rows, selectedId, period, onSelect, onPeriod }: {
   rows: PatientRow[]; selectedId: string | null; period: PeriodKey; onSelect: (id: string) => void; onPeriod: (k: PeriodKey) => void;
@@ -218,6 +220,7 @@ function SummaryPanel({ patient, period }: { patient: Patient; period: PeriodKey
       <div className="mt-5 grid gap-2">
         <DrawerButton icon={BellPlus} label="Remind me to ask" meta={scheduledFollowUps ? `${scheduledFollowUps} scheduled` : "Add a question for a future check-in"} onClick={() => setDrawer("followups")} />
         <DrawerButton icon={ClipboardList} label="Care plan & products" meta={`${carePlanCount} items`} onClick={() => setDrawer("careplan")} />
+        <DrawerButton icon={Leaf} label="Lifestyle library" meta={lifestyleMeta(state, patient.id)} onClick={() => setDrawer("lifestyle")} />
         <DrawerButton icon={HeartPulse} label="Wellness tools" meta={`${wellness.recommendedCount} recommended · ${wellness.total} uses in 30 days`} onClick={() => setDrawer("wellness")} />
         <DrawerButton icon={Database} label="All trends, data & score checks" meta="Check-ins behind this summary, PulseKey, visit scores" onClick={() => setDrawer("data")} />
       </div>
@@ -226,6 +229,12 @@ function SummaryPanel({ patient, period }: { patient: Patient; period: PeriodKey
       {drawer && <Drawer patient={patient} summary={summary} kind={drawer} onClose={() => setDrawer(null)} onSwitch={setDrawer} />}
     </aside>
   );
+}
+
+function lifestyleMeta(state: ReturnType<typeof useAspire>["state"], patientId: string) {
+  const inPlan = (state.carePlans[patientId] ?? []).filter((i) => i.lifestyleToolId).length;
+  const uses = whatsHelping(state, patientId, 14).reduce((a, r) => a + r.uses, 0);
+  return `${inPlan} in plan · ${uses} uses in 14 days`;
 }
 
 function DrawerButton({ icon: Icon, label, meta, onClick }: { icon: typeof BellPlus; label: string; meta: string; onClick: () => void }) {
@@ -239,7 +248,7 @@ function DrawerButton({ icon: Icon, label, meta, onClick }: { icon: typeof BellP
 }
 
 function Drawer({ patient, summary, kind, onClose, onSwitch }: { patient: Patient; summary: PatientSummary; kind: Exclude<DrawerKind, null>; onClose: () => void; onSwitch: (k: DrawerKind) => void }) {
-  const title = { followups: "Remind me to ask", careplan: "Care plan & products", wellness: "Wellness tools", data: "All trends, data & score checks" }[kind];
+  const title = { followups: "Remind me to ask", careplan: "Care plan & products", wellness: "Wellness tools", lifestyle: "Lifestyle library", data: "All trends, data & score checks" }[kind];
   return (
     <div className="fixed inset-0 z-[90] flex justify-end bg-[#082D3D]/50 backdrop-blur-sm" onMouseDown={onClose}>
       <div role="dialog" aria-label={title} onMouseDown={(e) => e.stopPropagation()}
@@ -250,8 +259,9 @@ function Drawer({ patient, summary, kind, onClose, onSwitch }: { patient: Patien
         </div>
         <div className="space-y-4">
           {kind === "followups" && <FollowUpsPanel patientId={patient.id} summary={summary} practitionerId={patient.practitionerId} />}
-          {kind === "careplan" && <CarePlanPanel patientId={patient.id} onOpenWellness={() => onSwitch("wellness")} />}
+          {kind === "careplan" && <CarePlanPanel patientId={patient.id} onOpenWellness={() => onSwitch("wellness")} onOpenLifestyle={() => onSwitch("lifestyle")} />}
           {kind === "wellness" && <WellnessPanel patient={patient} />}
+          {kind === "lifestyle" && <LifestylePanel patient={patient} />}
           {kind === "data" && <><TrendCharts patient={patient} summary={summary} /><EvidenceTable patient={patient} summary={summary} defaultOpen /><PulseKeyCard patient={patient} summary={summary} /></>}
         </div>
       </div>

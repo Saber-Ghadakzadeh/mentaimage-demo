@@ -1,6 +1,6 @@
 // Practitioner-documented care plan: list by category, add/edit/remove. Never generated.
 import { useState } from "react";
-import { Pencil, Plus, Trash2 } from "lucide-react";
+import { Leaf, Pencil, Plus, Trash2 } from "lucide-react";
 import { CARE_PLAN_CATEGORY_LABEL, CARE_PLAN_SUGGESTIONS } from "../config";
 import { selectProduct, term, useAspire } from "../store";
 import type { CarePlanCategory, CarePlanItem } from "../types";
@@ -11,7 +11,7 @@ const CATEGORIES = Object.keys(CARE_PLAN_CATEGORY_LABEL) as CarePlanCategory[];
 type Draft = Omit<CarePlanItem, "id" | "startDate">;
 const empty = (category: CarePlanCategory = "supplement"): Draft => ({ category, title: "", detail: "", schedule: "", productId: undefined, trackAdherence: category === "supplement" });
 
-export function CarePlanPanel({ patientId, onOpenWellness }: { patientId: string; onOpenWellness?: () => void }) {
+export function CarePlanPanel({ patientId, onOpenWellness, onOpenLifestyle }: { patientId: string; onOpenWellness?: () => void; onOpenLifestyle?: () => void }) {
   const { state, dispatch } = useAspire();
   const items = state.carePlans[patientId] ?? [];
   const [adding, setAdding] = useState(false);
@@ -20,7 +20,7 @@ export function CarePlanPanel({ patientId, onOpenWellness }: { patientId: string
 
   return (
     <Card>
-      <SectionTitle aside={!adding && <Button variant="secondary" className="!min-h-8 !px-3 !text-xs" onClick={() => { setAdding(true); setEditingId(null); }}><Plus className="size-3.5" /> Add item</Button>}>{title}</SectionTitle>
+      <SectionTitle aside={!adding && <span className="flex gap-2">{onOpenLifestyle && <Button variant="secondary" className="!min-h-8 !px-3 !text-xs" onClick={onOpenLifestyle}><Leaf className="size-3.5" /> Add from lifestyle library</Button>}<Button variant="secondary" className="!min-h-8 !px-3 !text-xs" onClick={() => { setAdding(true); setEditingId(null); }}><Plus className="size-3.5" /> Add item</Button></span>}>{title}</SectionTitle>
       <p className="-mt-2 mb-3 text-[11px] text-[#7C8E93]">Documented by the practitioner. PulseKey does not recommend treatments.</p>
       <div className="mb-3 flex flex-col gap-2 rounded-xl bg-[#F5F8F6] px-3 py-2.5 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-xs text-[#5E767E]">Items you enter here drive the patient's adherence questions in check-ins and the refill timing. Copying from Jane or Fullscript is fine.</p>
@@ -47,7 +47,7 @@ export function CarePlanPanel({ patientId, onOpenWellness }: { patientId: string
               ) : (
                 <li key={item.id} className="flex items-start justify-between gap-3 rounded-xl border border-[#123F52]/10 px-3 py-2.5">
                   <div className="min-w-0 text-sm">
-                    <p className="font-semibold text-[#123F52]">{item.title}</p>
+                    <p className="font-semibold text-[#123F52]">{item.title}{item.lifestyleToolId && <span className="ml-1.5 rounded-full bg-[#E7F7F1] px-1.5 py-0.5 text-[10px] font-bold text-[#118985]">Library</span>}</p>
                     {item.productId && <p className="text-[11px] text-[#7C8E93]">{selectProduct(state, item.productId)?.brand} · {selectProduct(state, item.productId)?.form}</p>}
                     {item.schedule && <p className="text-xs text-[#2F4F58]">{item.schedule}</p>}
                     {item.detail && <p className="text-xs text-[#5E767E]">{item.detail}</p>}
