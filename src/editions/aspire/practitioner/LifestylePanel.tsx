@@ -44,7 +44,10 @@ export function LifestylePanel({ patient }: { patient: Patient }) {
                         {t.template === "counter" && todayEntry?.count !== undefined && <> · last {todayEntry.count} {t.counter?.unit}{isLimitTool(t) ? ` (limit ${t.counter?.dailyGoal})` : ""}</>}
                       </p>
                     </div>
-                    {r.change !== null && (
+                    {r.change !== null && r.rated < 3 && (
+                      <div className="text-right"><p className="text-xs font-semibold text-[#7C8E93]">{r.rated} rating{r.rated === 1 ? "" : "s"} so far</p><p className="text-[10px] text-[#7C8E93]">average shown from 3</p></div>
+                    )}
+                    {r.change !== null && r.rated >= 3 && (
                       <div className="text-right">
                         <p className={`font-display text-lg font-semibold ${r.change > 0.2 ? "text-[#1E6F4A]" : "text-[#5E767E]"}`} data-testid="change">{formatChange(r.change)}</p>
                         <p className="text-[10px] text-[#7C8E93]">feels after, avg</p>
@@ -54,7 +57,7 @@ export function LifestylePanel({ patient }: { patient: Patient }) {
                   <div className="mt-2 flex gap-[3px]" aria-label="Use by day, last 14 days">
                     {r.days.map((v, i) => <span key={i} className="h-2.5 flex-1 rounded-sm" style={{ background: v ? c : tint(c, 0.12) }} />)}
                   </div>
-                  {r.change !== null && <p className="mt-1.5 text-[11px] text-[#7C8E93]">Feels on average {formatChange(r.change)} after ({r.rated} rated). An observation, not a cause.</p>}
+                  {r.change !== null && r.rated >= 3 && <p className="mt-1.5 text-[11px] text-[#7C8E93]">Feels on average {formatChange(r.change)} after ({r.rated} rated). An observation, not a cause.</p>}
                 </li>
               );
             })}
