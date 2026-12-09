@@ -77,7 +77,7 @@ export type CarePlanItem = {
   trackAdherence: boolean;
   channel?: "in_clinic" | "external"; // how a product is supplied (supplement items)
   lifestyleToolId?: string; // set when added from the lifestyle library
-  startDate: string;
+  startDate: string; // for library tools, the date the ND chose it (drives the patient "New" badge)
 };
 
 export type CheckIn = {
@@ -225,7 +225,8 @@ export type AspireState = {
   replenishments: ReplenishmentOrder[];
   activity: ActivityEvent[];
   validations: ValidationScore[]; // in-visit questionnaire scores for PulseKey validation
-  wellnessRecs: Record<string, string[]>; // patientId -> wellness tool ids recommended by the ND
+  wellnessRecs: Record<string, string[]>; // patientId -> wellness tool ids chosen by the ND (the only ones the patient sees)
+  wellnessRecDates?: Record<string, Record<string, string>>; // patientId -> toolId -> date the ND chose it
   wellnessUse: WellnessUse[]; // every use is logged, recommended or not
   lifestyleLog: LifestyleLogEntry[]; // lifestyle library uses
   wording: MeasureWordingOverrides;

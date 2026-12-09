@@ -183,8 +183,12 @@ function reducer(state: AspireState, action: Action): AspireState {
     case "removeValidation":
       return { ...state, validations: state.validations.filter((v) => v.id !== action.id) };
 
-    case "setWellnessRecs":
-      return { ...state, wellnessRecs: { ...state.wellnessRecs, [action.patientId]: Array.from(new Set(action.toolIds)) } };
+    case "setWellnessRecs": {
+      const ids = Array.from(new Set(action.toolIds));
+      const prev = state.wellnessRecDates?.[action.patientId] ?? {};
+      const dates = Object.fromEntries(ids.map((id) => [id, prev[id] ?? DEMO_TODAY]));
+      return { ...state, wellnessRecs: { ...state.wellnessRecs, [action.patientId]: ids }, wellnessRecDates: { ...state.wellnessRecDates, [action.patientId]: dates } };
+    }
     case "logWellnessUse":
       return { ...state, wellnessUse: [...state.wellnessUse, { id: uid("WU"), patientId: action.patientId, toolId: action.toolId, date: DEMO_TODAY, minutes: action.minutes, endedEarly: !!action.endedEarly }] };
     case "logLifestyle":

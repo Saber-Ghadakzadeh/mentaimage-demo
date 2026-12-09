@@ -59,8 +59,8 @@ export const ASPIRE_INFO = {
   },
   wellness: {
     title: "Wellness tools",
-    what: "The breathing, grounding, relaxation and mindfulness exercises already in the PulseKey app. Every patient can use all of them; the ones you recommend appear first, marked as recommended by you.",
-    interpret: "Use counts cover the last 30 days and include tools you did not recommend, so you can see what the patient chooses on their own.",
-    action: "Recommend a few tools that fit the plan. If a patient often uses a tool you did not recommend, it may be worth discussing.",
+    what: "The breathing, grounding, relaxation and mindfulness exercises already in the PulseKey app. The patient sees only the tools you choose here and in the lifestyle library, so the list stays short. Tools you add show as New for the patient.",
+    interpret: "Use counts cover the last 30 days. Uses of tools you have since removed are counted separately.",
+    action: "Choose at least 5 tools in total at each visit, across wellness and lifestyle. You can change them at the next visit or any time from here.",
   },
 } as const;

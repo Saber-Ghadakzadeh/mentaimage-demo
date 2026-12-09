@@ -8,8 +8,7 @@ import { formatDate } from "../ui";
 import { SupplementsCard } from "./Supplements";
 import { TrendsCard } from "./Trends";
 import { CarePlanCard } from "./CarePlanAndResources";
-import { WellnessToolsCard } from "./WellnessToolsCard";
-import { LifestyleLibraryCard } from "../lifestyle/LibraryCard";
+import { YourToolsCard } from "../lifestyle/LibraryCard";
 
 export function PatientHome({ patientId, wide, onCheckIn, onPulseKey }: { patientId: string; wide: boolean; onCheckIn: () => void; onPulseKey: () => void }) {
   const { state } = useAspire();
@@ -87,8 +86,7 @@ export function PatientHome({ patientId, wide, onCheckIn, onPulseKey }: { patien
         <CalendarDays className="mt-0.5 size-4 shrink-0" />
         Check-ins are shared with your clinic but not monitored in real time. For urgent concerns, call the clinic or 911.
       </p>
-      <LifestyleLibraryCard patientId={patientId} wide={wide} />
-      <WellnessToolsCard patientId={patientId} wide={wide} />
+      <YourToolsCard patientId={patientId} wide={wide} />
       <SupplementsCard patientId={patientId} />
     </>
   );

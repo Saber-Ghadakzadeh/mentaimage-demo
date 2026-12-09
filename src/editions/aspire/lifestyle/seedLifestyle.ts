@@ -32,9 +32,9 @@ export function pickTools(signals: CheckInSignal[], n: number, seed: string, exc
 
 const SECOND: Partial<Record<CheckInSignal, CheckInSignal>> = { digestion: "low-energy", "low-energy": "poor-sleep", "poor-sleep": "high-stress", "high-stress": "poor-sleep", "low-mood": "high-stress" };
 
-export function seedLifestylePlan(patientId: string, primary: MeasureId, startDate: string): CarePlanItem[] {
+export function seedLifestylePlan(patientId: string, primary: MeasureId, startDate: string, count = 3): CarePlanItem[] {
   const sig = MEASURE_SIGNAL[primary];
-  return pickTools([sig, SECOND[sig] ?? "low-energy"], 2, patientId).map((t, i) => ({
+  return pickTools([sig, SECOND[sig] ?? "low-energy"], count, patientId).map((t, i) => ({
     id: `${patientId}-cp-l${i}`, category: t.category === "nutrition" ? "nutrition" as const : "lifestyle" as const, title: t.title, detail: t.hook,
     schedule: t.suggestedSchedule, trackAdherence: false, lifestyleToolId: t.id, startDate,
   }));
@@ -44,9 +44,10 @@ export function seedLifestyleLog(patients: Patient[], carePlans: Record<string, 
   const out: LifestyleLogEntry[] = [];
   patients.forEach((p) => {
     const r = rng(hash(`${p.id}-lifestyle`));
-    const planIds = (carePlans[p.id] ?? []).map((i) => i.lifestyleToolId).filter((x): x is string => !!x);
-    const extra = LIFESTYLE_TOOLS.find((t) => !planIds.includes(t.id) && hash(p.id + t.id) % 3 === 0);
-    const tools = [...planIds.map((id) => LIFESTYLE_TOOLS.find((t) => t.id === id)).filter((t): t is LifestyleTool => !!t), ...(extra ? [extra] : [])];
+    // Patients only see tools the ND chose, so history covers chosen tools from the day each was chosen.
+    const items = (carePlans[p.id] ?? []).filter((i) => !!i.lifestyleToolId);
+    const since: Record<string, string> = Object.fromEntries(items.map((i) => [i.lifestyleToolId!, i.startDate]));
+    const tools = items.map((i) => LIFESTYLE_TOOLS.find((t) => t.id === i.lifestyleToolId)).filter((t): t is LifestyleTool => !!t);
     const rate = p.engagement === "high" ? 0.7 : p.engagement === "moderate" ? 0.45 : 0.2;
     tools.forEach((t, ti) => {
       const lift = ti === 0 ? 1.4 : ti === 1 ? 0.8 : 0.3; // illustrative only
@@ -56,6 +57,7 @@ export function seedLifestyleLog(patients: Patient[], carePlans: Record<string, 
         const before = 2 + Math.floor(r() * 2);
         const after = Math.min(5, before + Math.round(lift * r() + (r() < 0.5 ? 0.4 : 0)));
         const date = addDays(DEMO_TODAY, -d);
+        if (date < since[t.id]) continue;
         const goal = t.counter?.dailyGoal ?? 0;
         const isCounter = t.template === "counter";
         out.push({

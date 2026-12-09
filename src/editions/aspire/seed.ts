@@ -7,7 +7,7 @@ import type {
   RefillRequest, ReplenishmentOrder, WellnessUse,
 } from "./types";
 
-export const SEED_VERSION = 9;
+export const SEED_VERSION = 10;
 
 // ---------- utilities ----------
 export function addDays(iso: string, days: number): string {
@@ -276,16 +276,25 @@ const WELLNESS_RECS: Record<string, string[]> = {
   "AH-14": ["box-breathing", "dbt-stop", "cold-face"],
 };
 
-function buildWellnessUse(patients: Patient[]): WellnessUse[] {
+// Fallback exercises for patients without a hand-picked list, so every patient has at least 2.
+const DEFAULT_WELLNESS: Record<MeasureId, string[]> = {
+  sleepQuality: ["4-7-8-breathing", "body-scan"], sleepHours: ["4-7-8-breathing", "body-scan"], energy: ["coherent-breathing", "cold-face"],
+  digestion: ["coherent-breathing", "progressive-muscle-relaxation"], bowelRegularity: ["coherent-breathing", "body-scan"],
+  mood: ["gratitude-trio", "loving-kindness"], stress: ["box-breathing", "5-4-3-2-1"],
+};
+
+function buildWellnessUse(patients: Patient[], recsBy: Record<string, string[]>, datesBy: Record<string, Record<string, string>>): WellnessUse[] {
   const out: WellnessUse[] = [];
   patients.forEach((p) => {
     const rnd = mulberry32(hash(`${p.id}-wellness`));
-    const recs = WELLNESS_RECS[p.id] ?? [];
+    const allRecs = recsBy[p.id] ?? [];
     const rate = p.engagement === "high" ? 0.55 : p.engagement === "moderate" ? 0.35 : 0.15;
     for (let d = 35; d >= 1; d--) {
       if (rnd() > rate) continue;
-      // Mostly recommended tools, sometimes others the patient explores on their own
-      const pool = recs.length && rnd() < 0.75 ? recs : WELLNESS_TOOLS.map((t) => t.id);
+      // Patients only see chosen tools, so uses start on the day each tool was chosen
+      const day = addDays(DEMO_TODAY, -d);
+      const pool = allRecs.filter((id) => (datesBy[p.id]?.[id] ?? "") <= day);
+      if (!pool.length) continue;
       const toolId = pool[Math.floor(rnd() * pool.length)];
       const tool = WELLNESS_TOOLS.find((t) => t.id === toolId)!;
       const endedEarly = rnd() < 0.15;
@@ -305,6 +314,8 @@ export function createSeedState(): AspireState {
   const patients: Patient[] = [];
   const programs: Program[] = [];
   const carePlans: Record<string, CarePlanItem[]> = {};
+  const wellnessRecs: Record<string, string[]> = {};
+  const wellnessRecDates: Record<string, Record<string, string>> = {};
   const checkIns: CheckIn[] = [];
   SPECS.forEach((spec) => {
     const { templateId, frequency: freqOverride, traj: _t, adherenceRate: _a, supplements, other, concerns: _c, unexpected: _u, reflections: _r, ...patient } = spec;
@@ -318,7 +329,21 @@ export function createSeedState(): AspireState {
       ...supplements.map((s, i) => ({ id: `${spec.id}-cp-s${i}`, category: "supplement" as const, title: s.title, detail: `Practitioner-recommended. ${s.channel === "external" ? "Ordered through external dispensary." : "Dispensed in clinic."}`, productId: s.productId, schedule: s.schedule, channel: s.channel ?? "in_clinic", trackAdherence: true, startDate: spec.enrolledDate })),
       ...other.map((o, i) => ({ ...o, id: `${spec.id}-cp-o${i}`, trackAdherence: false, startDate: spec.enrolledDate })),
     ];
-    carePlans[spec.id] = [...plan, ...seedLifestylePlan(spec.id, spec.primaryMeasure, spec.enrolledDate)];
+    // ND tool selection: 3 lifestyle tools + at least 2 wellness exercises; 1 to 3 of them chosen recently.
+    const lifestyle = seedLifestylePlan(spec.id, spec.primaryMeasure, spec.enrolledDate, 3);
+    const recs = (WELLNESS_RECS[spec.id] ?? []).length >= 2 ? [...WELLNESS_RECS[spec.id]] : Array.from(new Set([...(WELLNESS_RECS[spec.id] ?? []), ...DEFAULT_WELLNESS[spec.primaryMeasure]]));
+    const recDates: Record<string, string> = Object.fromEntries(recs.map((id) => [id, spec.enrolledDate]));
+    const recent = (Number(spec.id.replace(/\D/g, "")) % 3) + 1;
+    const recentDates = [patient.lastVisit, patient.lastVisit, addDays(DEMO_TODAY, -2)];
+    const slots: Array<(date: string) => void> = [
+      (date) => { lifestyle[lifestyle.length - 1].startDate = date; },
+      (date) => { recDates[recs[recs.length - 1]] = date; },
+      (date) => { recDates[recs[recs.length - 2]] = date; },
+    ];
+    slots.slice(0, recent).forEach((apply, i) => apply(recentDates[i]));
+    wellnessRecs[spec.id] = recs;
+    wellnessRecDates[spec.id] = recDates;
+    carePlans[spec.id] = [...plan, ...lifestyle];
     programs.push({
       id: `PG-${spec.id}`, patientId: spec.id, templateId, name: template.name, frequency, pulseKeyWeekly: true,
       questions: QUESTION_LIBRARY.map((q) => ({ ...q, enabled: template.questionIds.includes(q.id) })),
@@ -375,8 +400,9 @@ export function createSeedState(): AspireState {
       { id: "VS-AH-01-2", patientId: "AH-01", date: addDays(DEMO_TODAY, -18), instrument: "pss10", score: 19, recordedBy: "ND-A" },
       { id: "VS-AH-12-1", patientId: "AH-12", date: addDays(DEMO_TODAY, -14), instrument: "pss10", score: 27, recordedBy: "ND-C" },
     ],
-    wellnessRecs: WELLNESS_RECS,
-    wellnessUse: buildWellnessUse(patients),
+    wellnessRecs,
+    wellnessRecDates,
+    wellnessUse: buildWellnessUse(patients, wellnessRecs, wellnessRecDates),
     lifestyleLog: seedLifestyleLog(patients, carePlans),
     wording: {},
     terminology: {},

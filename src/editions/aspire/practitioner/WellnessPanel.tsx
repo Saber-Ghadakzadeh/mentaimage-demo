@@ -1,6 +1,5 @@
-// ND recommends wellness tools from the PulseKey app (select all, by category, or one by one).
-// The app itself is not customized per patient: every tool stays available, recommended ones are
-// shown first. Every use is logged, recommended or not.
+// ND chooses wellness tools from the PulseKey app (select all, by category, or one by one).
+// Together with the lifestyle library tools, these are the only tools the patient sees. Every use is logged.
 import { Check, Minus } from "lucide-react";
 import { WELLNESS_CATEGORIES, WELLNESS_TOOLS } from "../config";
 import { useAspire } from "../store";
@@ -9,6 +8,7 @@ import type { Patient } from "../types";
 import { Card, formatDate } from "../ui";
 import { InfoButton } from "../../../app/components/InfoPopup";
 import { ASPIRE_INFO } from "../info";
+import { ToolSelectionSummary } from "./ToolSelectionSummary";
 
 function Box({ state }: { state: "on" | "off" | "some" }) {
   return (
@@ -29,16 +29,18 @@ export function WellnessPanel({ patient }: { patient: Patient }) {
   const practitioner = state.practitioners.find((p) => p.id === patient.practitionerId);
 
   return (
+    <>
+    <ToolSelectionSummary patient={patient} />
     <Card>
       <h3 className="font-display flex items-center gap-2 text-lg font-semibold text-[#123F52]">Recommended wellness tools <InfoButton info={ASPIRE_INFO.wellness} /></h3>
       <p className="mt-1 text-xs leading-relaxed text-[#5E767E]">
-        These exercises are already in the PulseKey app. Pick the ones to recommend: they appear first for {patient.name.split(" ")[0]}, marked "Recommended by {practitioner?.name.replace(/,.*$/, "") ?? "your ND"}". All other tools stay available, and every use is logged.
+        These exercises are already in the PulseKey app. Pick the ones to recommend. {patient.name.split(" ")[0]} sees only the tools chosen here and in the lifestyle library, under "Your tools from {practitioner?.name.replace(/,.*$/, "") ?? "your ND"}". Tools you add show as New. Every use is logged.
       </p>
 
       <div className="mt-4 grid grid-cols-3 gap-2 text-center">
         <div className="rounded-xl bg-[#F5F8F6] p-2.5"><p className="font-display text-xl font-semibold text-[#123F52]">{usage.total}</p><p className="text-[10px] text-[#7C8E93]">uses, last 30 days</p></div>
-        <div className="rounded-xl bg-[#E7F7F1] p-2.5"><p className="font-display text-xl font-semibold text-[#118985]">{usage.recommendedUses}</p><p className="text-[10px] text-[#5E767E]">of recommended tools</p></div>
-        <div className="rounded-xl bg-[#F5F8F6] p-2.5"><p className="font-display text-xl font-semibold text-[#123F52]">{usage.otherUses}</p><p className="text-[10px] text-[#7C8E93]">of other tools</p></div>
+        <div className="rounded-xl bg-[#E7F7F1] p-2.5"><p className="font-display text-xl font-semibold text-[#118985]">{usage.recommendedUses}</p><p className="text-[10px] text-[#5E767E]">of chosen tools</p></div>
+        <div className="rounded-xl bg-[#F5F8F6] p-2.5"><p className="font-display text-xl font-semibold text-[#123F52]">{usage.otherUses}</p><p className="text-[10px] text-[#7C8E93]">of tools no longer chosen</p></div>
       </div>
 
       <button type="button" onClick={() => set(allState === "on" ? [] : allIds)}
@@ -79,7 +81,8 @@ export function WellnessPanel({ patient }: { patient: Patient }) {
           );
         })}
       </div>
-      <p className="mt-3 text-[10px] leading-relaxed text-[#9AAAB0]">Usage counts come from the app's activity log (tool, date, minutes, ended early). Recommending a tool does not change the app for other patients.</p>
+      <p className="mt-3 text-[10px] leading-relaxed text-[#9AAAB0]">Usage counts come from the app's activity log (tool, date, minutes, ended early). Choosing a tool for one patient does not change the app for others.</p>
     </Card>
+    </>
   );
 }

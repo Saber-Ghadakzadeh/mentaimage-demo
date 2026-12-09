@@ -1,13 +1,16 @@
-// ND view of the lifestyle library: what's helping (observations), suggestions to consider, add from the library.
+// ND view of the lifestyle library: chosen tools (the patient sees only these), what's helping (observations),
+// suggestions to consider (ND only), add from the library.
 import { useState } from "react";
-import { Check, Flame, Plus, Wand2 } from "lucide-react";
+import { Check, Flame, Plus, Trash2, Wand2 } from "lucide-react";
 import { useAspire } from "../store";
 import type { Patient } from "../types";
-import { Button, Card, EmptyState } from "../ui";
+import { Button, Card, EmptyState, formatDate } from "../ui";
 import { LIFESTYLE_CATEGORIES, LIFESTYLE_TOOLS } from "../lifestyle/data";
 import type { LifestyleTool } from "../lifestyle/bankTypes";
 import { catColor, EVIDENCE_LABEL, isLimitTool, subLabel, tint, ToolIcon, TEMPLATE_META, category } from "../lifestyle/meta";
 import { suggestTools } from "../lifestyle/personalise";
+import { chosenTools } from "../lifestyle/selection";
+import { ToolSelectionSummary } from "./ToolSelectionSummary";
 import { formatChange, logFor, toolById, whatsHelping } from "../lifestyle/stats";
 import { inputClass, labelClass } from "./shared";
 
@@ -21,9 +24,32 @@ export function LifestylePanel({ patient }: { patient: Patient }) {
   };
   const rows = whatsHelping(state, patient.id, 14);
   const suggestions = suggestTools(state, patient.id, 3);
+  const chosen = chosenTools(state, patient.id).lifestyle;
 
   return (
     <>
+      <ToolSelectionSummary patient={patient} />
+
+      <Card>
+        <h3 className="font-display text-lg font-semibold text-[#123F52]">Chosen lifestyle tools</h3>
+        <p className="mt-0.5 text-xs text-[#5E767E]">{first} sees these in the app. Change them at any visit or from here.</p>
+        {chosen.length === 0 ? <div className="mt-3"><EmptyState>No lifestyle tools chosen yet.</EmptyState></div> : (
+          <ul className="mt-3 space-y-2" data-testid="chosen-lifestyle">
+            {chosen.map((x) => (
+              <li key={x.itemId} data-tool={x.tool.id} className="flex items-center gap-3 rounded-xl border border-[#123F52]/10 bg-white p-3">
+                <ToolIcon tool={x.tool} />
+                <div className="min-w-0 flex-1">
+                  <p className="flex items-center gap-2 text-sm font-bold text-[#123F52]">{x.tool.title}{x.isNew && <span className="rounded-full bg-[#D9F06F] px-1.5 py-0.5 text-[10px] font-bold text-[#123F52]">New for {first}</span>}</p>
+                  <p className="text-xs text-[#5E767E]">Chosen {formatDate(x.date)} · {x.tool.suggestedSchedule}</p>
+                </div>
+                <Button variant="danger" className="!min-h-8 shrink-0 !px-2.5 !text-xs" title={`Remove ${x.tool.title}`}
+                  onClick={() => dispatch({ type: "removeCarePlanItem", patientId: patient.id, itemId: x.itemId })}><Trash2 className="size-3.5" /> Remove</Button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </Card>
+
       <Card>
         <h3 className="font-display text-lg font-semibold text-[#123F52]">What's helping</h3>
         <p className="mt-0.5 text-xs text-[#5E767E]">Last 14 days. Feeling is {first}'s own 1 to 5 rating before and after.</p>
@@ -80,7 +106,7 @@ export function LifestylePanel({ patient }: { patient: Patient }) {
           ))}
           {suggestions.length === 0 && <EmptyState>No suggestions right now.</EmptyState>}
         </ul>
-        <p className="mt-3 text-[11px] leading-relaxed text-[#7C8E93]">Demo rules based on recent check-ins. In PulseKey, suggestions will be AI-assisted and evidence-based. You decide what goes in the plan.</p>
+        <p className="mt-3 text-[11px] leading-relaxed text-[#7C8E93]">Demo rules based on recent check-ins. In PulseKey, suggestions will be AI-assisted and evidence-based. Only you see these; {first} sees a tool only once you add it.</p>
       </Card>
 
       <LibraryPicker planIds={planIds} onAdd={add} />

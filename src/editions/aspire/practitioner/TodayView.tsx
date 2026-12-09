@@ -221,7 +221,7 @@ function SummaryPanel({ patient, period }: { patient: Patient; period: PeriodKey
         <DrawerButton icon={BellPlus} label="Remind me to ask" meta={scheduledFollowUps ? `${scheduledFollowUps} scheduled` : "Add a question for a future check-in"} onClick={() => setDrawer("followups")} />
         <DrawerButton icon={ClipboardList} label="Care plan & products" meta={`${carePlanCount} items`} onClick={() => setDrawer("careplan")} />
         <DrawerButton icon={Leaf} label="Lifestyle library" meta={lifestyleMeta(state, patient.id)} onClick={() => setDrawer("lifestyle")} />
-        <DrawerButton icon={HeartPulse} label="Wellness tools" meta={`${wellness.recommendedCount} recommended · ${wellness.total} uses in 30 days`} onClick={() => setDrawer("wellness")} />
+        <DrawerButton icon={HeartPulse} label="Wellness tools" meta={`${wellness.recommendedCount} chosen · ${wellness.total} uses in 30 days`} onClick={() => setDrawer("wellness")} />
         <DrawerButton icon={Database} label="All trends, data & score checks" meta="Check-ins behind this summary, PulseKey, visit scores" onClick={() => setDrawer("data")} />
       </div>
       <p className="mt-4 text-[11px] leading-relaxed text-[#7C8E93]">{program?.name} · {MEASURES[patient.primaryMeasure] ? measureLabel(state, patient.primaryMeasure) : ""} is the presenting measure. Not a diagnosis; summaries are calculated from self-reported check-ins.</p>
@@ -234,7 +234,7 @@ function SummaryPanel({ patient, period }: { patient: Patient; period: PeriodKey
 function lifestyleMeta(state: ReturnType<typeof useAspire>["state"], patientId: string) {
   const inPlan = (state.carePlans[patientId] ?? []).filter((i) => i.lifestyleToolId).length;
   const uses = whatsHelping(state, patientId, 14).reduce((a, r) => a + r.uses, 0);
-  return `${inPlan} in plan · ${uses} uses in 14 days`;
+  return `${inPlan} chosen · ${uses} uses in 14 days`;
 }
 
 function DrawerButton({ icon: Icon, label, meta, onClick }: { icon: typeof BellPlus; label: string; meta: string; onClick: () => void }) {

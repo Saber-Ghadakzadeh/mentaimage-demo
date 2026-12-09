@@ -67,7 +67,11 @@ export function ToolIcon({ tool, size = "md" }: { tool: LifestyleTool; size?: "m
   );
 }
 
-export function ToolCard({ tool, onOpen, badge, reason }: { tool: LifestyleTool; onOpen: () => void; badge?: string; reason?: string }) {
+export function NewBadge() {
+  return <span data-testid="new-badge" className="shrink-0 rounded-full bg-[#D9F06F] px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-[#123F52]">New</span>;
+}
+
+export function ToolCard({ tool, onOpen, badge, reason, isNew }: { tool: LifestyleTool; onOpen: () => void; badge?: string; reason?: string; isNew?: boolean }) {
   const T = TEMPLATE_META[tool.template]; const c = catColor(tool.category);
   return (
     <button type="button" onClick={onOpen} data-tool={tool.id}
@@ -76,7 +80,7 @@ export function ToolCard({ tool, onOpen, badge, reason }: { tool: LifestyleTool;
       <span className="flex items-start gap-3">
         <ToolIcon tool={tool} />
         <span className="min-w-0 flex-1">
-          <span className="block text-sm font-bold text-[#123F52]">{tool.title}</span>
+          <span className="flex items-center gap-1.5 text-sm font-bold text-[#123F52]">{tool.title}{isNew && <NewBadge />}</span>
           <span className="mt-0.5 block text-xs leading-snug text-[#5E767E]">{tool.hook}</span>
         </span>
       </span>
